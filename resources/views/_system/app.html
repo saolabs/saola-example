@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ saola_title | default("Việc cần làm", true) }}</title>
+  <link rel="stylesheet" href="/todo.css">
+  <script type="module" src="/build/todo.js"></script>
+</head>
+<body>
+  {%- set page_body %}{% block page %}{% endblock %}{% endset -%}
+  <div id="app-root" data-server-rendered="{{ 'true' if page_body else 'false' }}">{{ page_body }}</div>
+  <script>window.APP_CONFIGS = {{ saola_boot_json | safe }};</script>
+  {% if saola_ssr_boot_json %}<script type="application/json" data-ref="saola-ssr">{{ saola_ssr_boot_json | safe }}</script>{% endif %}
+  <script id="saola-initial-envelope" type="application/json">{{ saola_envelope_json | safe }}</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+{
+  "paths": {
+    "resources": "resources/saola",
+    "saoView": "resources/saola",
+    "bladeView": "platforms/web/generated/blade",
+    "compiled": "platforms/web/generated/js",
+    "public": "platforms/web/generated/public"
+  },
+  "contexts": {
+    "web": {
+      "name": "Web",
+      "app": [],
+      "views": {
+        "web": "web/themes/default/views"
+      },
+      "blade": {
+        "web": "web"
+      },
+      "compiled": {
+        "views": "web/views",
+        "app": "web/app",
+        "registry": "web/registry.js"
+      },
+      "router": {
+        "mode": "hash"
+      },
+      "dist": {
+        "html": {
+          "title": "Việc cần làm",
+          "lang": "vi",
+          "containerId": "app-root"
+        },
+        "view": {
+          "systemData": {
+            "__base__": "web.",
+            "__layout__": "web.layouts."
+          }
+        },
+        "assets": [
+          {
+            "from": "resources/saola/web/themes/default/todo.css",
+            "to": "assets/todo.css"
+          }
+        ],
+        "styles": [
+          "/assets/todo.css"
+        ],
+        "apiUrl": "http://127.0.0.1:8031"
+      }
+    }
+  },
+  "dist": {
+    "defaultContext": "web",
+    "outDir": "build",
+    "runtime": "storage/saola/dist-runtime.json"
+  }
+}

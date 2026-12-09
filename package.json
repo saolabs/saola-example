@@ -1,0 +1,22 @@
+{
+  "name": "saola-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bash scripts/build-web.sh",
+    "tauri": "tauri",
+    "dist": "npm run dist:runtime && sao-dist",
+    "dist:app": "npm run dist:runtime && sao-dist --config sao.dist.app.json --mode app",
+    "desktop": "npm run dist:app && cd platforms/tauri && tauri dev",
+    "desktop:build": "npm run dist:app && cd platforms/tauri && tauri build",
+    "dist:runtime": "cargo run -- saola:export-dist web"
+  },
+  "dependencies": {
+    "@saolabs/client": "1.15.0"
+  },
+  "devDependencies": {
+    "@saolabs/builder": "file:../builder",
+    "@tauri-apps/cli": "^2.13.0",
+    "vite": "^7.0.0"
+  }
+}

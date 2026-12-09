@@ -1,0 +1,11 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Vỏ WebView tĩnh: gọi API của máy chủ Saola bằng fetch của trình duyệt (CORS do máy chủ cấp).",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default"
+  ]
+}

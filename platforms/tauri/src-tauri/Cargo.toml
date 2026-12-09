@@ -1,0 +1,26 @@
+[package]
+name = "saola-todo-shell"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# Tách khỏi crate Laravel của ví dụ: đây là vỏ WebView, không phải server.
+[workspace]
+
+[lib]
+name = "saola_todo_shell_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+
+# Token đăng nhập nằm trong keychain của hệ điều hành (Android: Keystore) qua crate saola-native.
+saola-native = "0.1"
+
+[profile.release]
+lto = true
+opt-level = "s"
+strip = true
