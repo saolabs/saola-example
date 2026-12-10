@@ -153,7 +153,24 @@ class ViewView extends View {
         const __VARIABLE_LIST__: any = ["todos", "total", "completed"];
 
 
-        async function change(method: string, route: string, params?: object, payload?: object): Promise<boolean> {
+        let stream: EventSource | undefined;
+
+            function show(next: any[]) {
+                setItems(next);
+                setCount(next.length);
+                setDone(next.filter((t: any) => t.done).length);
+            }
+
+            // Đồng bộ: server gửi lại cả danh sách mỗi khi có thay đổi (từ trang này, app iOS/Android hay nơi khác).
+            function mounted() {
+                stream = new EventSource(App.Router.href('api.todos.stream'));
+                stream.addEventListener('update', (event) => show(JSON.parse((event as MessageEvent).data)));
+            }
+            function unmounted() {
+                stream?.close();
+            }
+
+            async function change(method: string, route: string, params?: object, payload?: object): Promise<boolean> {
                 if (busy) return false;
                 setBusy(true);
                 setError('');
@@ -163,9 +180,7 @@ class ViewView extends View {
                     await http.request(method, App.Router.href(route, params ?? {}), payload ?? null);
                     // Ghi xong thì tải lại danh sách và cập nhật dữ liệu view tại chỗ, không tải lại trang.
                     const next = (await http.get(App.Router.href('api.todos.index'))).data;
-                    setItems(next);
-                    setCount(next.length);
-                    setDone(next.filter((t: any) => t.done).length);
+                    show(next);
                     setBusy(false);
                     return true;
                 } catch {
@@ -186,6 +201,8 @@ class ViewView extends View {
 
 
         this.__ctrl__.setUserDefinedConfig({
+            mounted,
+            unmounted,
             change,
             add
         });

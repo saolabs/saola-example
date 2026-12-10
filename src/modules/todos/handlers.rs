@@ -1,4 +1,6 @@
+use laravel::http::sse::EventStream;
 use laravel::prelude::*;
+use tokio::sync::broadcast::error::RecvError;
 use saola_kit::page::SaolaPage;
 
 use super::service::{self, Todo};
@@ -45,4 +47,19 @@ pub async fn update(Params(id): Params<i64>, request: Request) -> laravel::Resul
 pub async fn destroy(Params(id): Params<i64>) -> laravel::Result<StatusCode> {
     service::remove(id).await?;
     Ok(StatusCode::NO_CONTENT)
+}
+
+/// SSE: gửi ngay danh sách hiện tại, rồi gửi lại mỗi khi có thay đổi. Đăng ký trước khi đọc để không lỡ thay đổi xen giữa.
+pub async fn stream() -> EventStream {
+    let mut changes = service::subscribe();
+    EventStream::channel(async move |sender| {
+        loop {
+            sender.send(Json(service::list().await?)).await?;
+            match changes.recv().await {
+                Ok(()) | Err(RecvError::Lagged(_)) => {}
+                Err(RecvError::Closed) => break,
+            }
+        }
+        Ok(())
+    })
 }
