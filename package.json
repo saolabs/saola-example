@@ -18,7 +18,7 @@
     "ci:init": "cargo run -- saola:ci:init"
   },
   "dependencies": {
-    "@saolabs/client": "1.15.0"
+    "@saolabs/client": "1.17.0"
   },
   "devDependencies": {
     "@saolabs/builder": "file:../builder",
