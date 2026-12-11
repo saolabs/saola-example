@@ -119,7 +119,6 @@ pub async fn web_session(auth: Auth<User>, request: Request) -> laravel::Result<
 async fn render_auth_page(context: &str, view: &str, auth: Auth<User>, request: Request) -> laravel::Result<Response> {
     let user = auth.user().await?;
     Ok(SaolaPage::new(context, view, json!({}))
-        .title("Đăng nhập · Việc cần làm")
         .locale("vi")
         .auth_state(web_state(&request, user.as_ref()))
         .respond(&request)

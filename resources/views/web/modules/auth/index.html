@@ -1,4 +1,4 @@
-{% set __auth__ = auth_user() %}{% set authMode = 'login' %}{% set authError = '' %}{% set authBusy = false %}{% extends (__system__ ~ 'app') %}{% block page %}<!--s:v:{{ __VIEW_ID__ }}-s-->    <main class="{{ __VIEW_ID__ }}-e1 shell">
+{% set __auth__ = auth_user() %}{% set authMode = 'login' %}{% set authError = '' %}{% set authBusy = false %}{% extends (__system__ ~ 'app') %}{% block page %}<!--s:v:{{ __VIEW_ID__ }}-s-->        <main class="{{ __VIEW_ID__ }}-e1 shell">
         <header class="{{ __VIEW_ID__ }}-e11 page-head">
             <span class="{{ __VIEW_ID__ }}-e111 badge">CÔNG VIỆC CÁ NHÂN</span>
             <h1 class="{{ __VIEW_ID__ }}-e112">Việc cần làm</h1>
@@ -32,4 +32,4 @@
             </div>
         </section>
     </main>
-    <!--s:v:{{ __VIEW_ID__ }}-e-->{% endblock %}
+    <!--s:v:{{ __VIEW_ID__ }}-e-->{% endblock %}{% block section__meta_title %}{{ 'Đăng nhập · Việc cần làm' }}{% endblock %}

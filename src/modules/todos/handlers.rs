@@ -32,7 +32,6 @@ async fn render_page(context: &str, view: &str, auth: Auth<User>, request: Reque
         view,
         serde_json::json!({ "todos": todos, "total": total, "completed": completed }),
     )
-    .title("Việc cần làm")
     .locale("vi")
     .auth_state(crate::modules::auth::web_state(&request, user.as_ref()))
     .respond(&request)

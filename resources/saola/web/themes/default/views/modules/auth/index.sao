@@ -55,6 +55,7 @@
 </script>
 <template>
     @await
+    @section('meta:title', 'Đăng nhập · Việc cần làm')
     @pageStart
     <main class="shell">
         <header class="page-head">

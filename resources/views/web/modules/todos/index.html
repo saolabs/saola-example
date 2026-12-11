@@ -1,4 +1,4 @@
-{% set todos = todos | default([]) %}{% set total = total | default(0) %}{% set completed = completed | default(0) %}{% set __auth__ = auth_user() %}{% set items = todos %}{% set count = total %}{% set done = completed %}{% set error = '' %}{% set busy = false %}{% set authBusy = false %}{% extends (__system__ ~ 'app') %}{% block page %}<!--s:v:{{ __VIEW_ID__ }}-s-->    <main class="{{ __VIEW_ID__ }}-e1 shell">
+{% set todos = todos | default([]) %}{% set total = total | default(0) %}{% set completed = completed | default(0) %}{% set __auth__ = auth_user() %}{% set items = todos %}{% set count = total %}{% set done = completed %}{% set error = '' %}{% set busy = false %}{% set authBusy = false %}{% extends (__system__ ~ 'app') %}{% block page %}<!--s:v:{{ __VIEW_ID__ }}-s-->        <main class="{{ __VIEW_ID__ }}-e1 shell">
         <header class="{{ __VIEW_ID__ }}-e11 page-head">
             <span class="{{ __VIEW_ID__ }}-e111 badge">CÔNG VIỆC CÁ NHÂN</span>
             <h1 class="{{ __VIEW_ID__ }}-e112">Việc cần làm</h1>
@@ -40,4 +40,4 @@
 {% endfor %}<!--s:r:{{ __VIEW_ID__ }}-e1r2k11r3k11l1-e-->            </ul>
 {% endif %}<!--s:r:{{ __VIEW_ID__ }}-e1r2k11r3-e-->        </section>
 {% endif %}<!--s:r:{{ __VIEW_ID__ }}-e1r2-e-->    </main>
-    <!--s:v:{{ __VIEW_ID__ }}-e-->{% endblock %}
+    <!--s:v:{{ __VIEW_ID__ }}-e-->{% endblock %}{% block section__meta_title %}{{ 'Việc cần làm' }}{% endblock %}
