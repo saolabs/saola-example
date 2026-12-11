@@ -21,16 +21,25 @@
 
 # Code compiled from resources/saola for each platform
 /platforms/*/generated
+/platforms/ios/generated
+/platforms/android/generated
 
 # Tool caches and generated platform projects inside platforms/
 /platforms/tauri/src-tauri/target
 /platforms/tauri/src-tauri/gen
 /platforms/tauri/src-tauri/Cargo.lock.bak
+/platforms/android/.gradle
+/platforms/android/.kotlin
+/platforms/android/build
+/platforms/android/app/build
+/platforms/android/app/src/main/kotlin
+/platforms/android/local.properties
 .DS_Store
 /storage/app/*.sqlite*
 /storage/framework/
 /storage/saola/
 /storage/logs/
+/public/app.css
 /public/todo.css
 
 

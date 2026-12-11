@@ -1,0 +1,94 @@
+<script setup lang="ts">
+    @useAuth
+    @state(authMode: string = 'login')
+    @state(authError: string = '')
+    @state(authBusy: boolean = false)
+
+    function mounted() {
+        if (App.Auth.check()) {
+            App.Router.replace(App.Router.href("web.todos"));
+        }
+    }
+
+    function readErrorMessage(err: any, fallback: string): string {
+        const errors = err?.errors ?? err?.response?.data?.errors;
+        if (errors && typeof errors === "object") {
+            for (const value of Object.values(errors)) {
+                if (Array.isArray(value) && typeof value[0] === "string" && value[0]) return value[0];
+                if (typeof value === "string" && value) return value;
+            }
+        }
+        return typeof err?.message === "string" && err.message ? err.message : fallback;
+    }
+
+    function switchMode(mode: string) {
+        setAuthMode(mode);
+        setAuthError("");
+    }
+
+    async function submitAuth(event: SubmitEvent) {
+        event.preventDefault();
+        if (authBusy) return;
+        const form = event.currentTarget as HTMLFormElement;
+        const data = new FormData(form);
+        const email = String(data.get("email") ?? "").trim();
+        const password = String(data.get("password") ?? "");
+        const name = String(data.get("name") ?? "").trim();
+        setAuthBusy(true);
+        setAuthError("");
+        try {
+            if (authMode === "register") {
+                const http = App.API.getHttpService();
+                await http.post(App.Router.href("web.auth.register"), { name, email, password });
+                await App.Auth.client.refresh();
+            } else {
+                await App.Auth.client.login({ email, password });
+            }
+            form.reset();
+            setAuthBusy(false);
+            App.Router.replace(App.Router.href("web.todos"));
+        } catch (err) {
+            setAuthError(readErrorMessage(err, "Không thể xác thực. Kiểm tra thông tin và thử lại."));
+            setAuthBusy(false);
+        }
+    }
+</script>
+<template>
+    @await
+    @pageStart
+    <main class="shell">
+        <header class="page-head">
+            <span class="badge">CÔNG VIỆC CÁ NHÂN</span>
+            <h1>Việc cần làm</h1>
+            <p class="subtitle" role="status">Đăng nhập để quản lý danh sách riêng theo tài khoản</p>
+        </header>
+
+        <section class="card auth-card">
+            <div class="auth-tabs" role="tablist" aria-label="Tài khoản">
+                <button type="button" role="tab" aria-selected="{{ authMode === 'login' ? 'true' : 'false' }}" @click(switchMode('login'))>Đăng nhập</button>
+                <button type="button" role="tab" aria-selected="{{ authMode === 'register' ? 'true' : 'false' }}" @click(switchMode('register'))>Đăng ký</button>
+            </div>
+            <p id="auth-error" class="alert" role="alert" #if="authError">{{ authError }}</p>
+            <form id="auth-form" @submit(submitAuth(event))>
+                <div class="field" #if="authMode === 'register'">
+                    <label for="auth-name">Họ tên</label>
+                    <input id="auth-name" name="name" type="text" autocomplete="name" placeholder="Ví dụ: Alice" required maxlength="100">
+                </div>
+                <div class="field">
+                    <label for="auth-email">Email</label>
+                    <input id="auth-email" name="email" type="email" autocomplete="email" placeholder="alice@example.test" required>
+                </div>
+                <div class="field">
+                    <label for="auth-password">Mật khẩu</label>
+                    <input id="auth-password" name="password" type="password" autocomplete="{{ authMode === 'register' ? 'new-password' : 'current-password' }}" placeholder="••••••••" required minlength="8">
+                </div>
+                <button type="submit" class="btn-primary auth-submit" @disabled(authBusy)>{{ authMode === 'register' ? 'Tạo tài khoản' : 'Đăng nhập' }}</button>
+            </form>
+            <div class="auth-hint">
+                <span>Tài khoản thử nghiệm:</span>
+                <code>alice@example.test</code> · <code>bob@example.test</code> (mật khẩu <code>password</code>)
+            </div>
+        </section>
+    </main>
+    @pageEnd
+</template>

@@ -1,0 +1,43 @@
+{% set todos = todos | default([]) %}{% set total = total | default(0) %}{% set completed = completed | default(0) %}{% set __auth__ = auth_user() %}{% set items = todos %}{% set count = total %}{% set done = completed %}{% set error = '' %}{% set busy = false %}{% set authBusy = false %}{% extends (__system__ ~ 'app') %}{% block page %}<!--s:v:{{ __VIEW_ID__ }}-s-->    <main class="{{ __VIEW_ID__ }}-e1 shell">
+        <header class="{{ __VIEW_ID__ }}-e11 page-head">
+            <span class="{{ __VIEW_ID__ }}-e111 badge">CÔNG VIỆC CÁ NHÂN</span>
+            <h1 class="{{ __VIEW_ID__ }}-e112">Việc cần làm</h1>
+            <!--s:r:{{ __VIEW_ID__ }}-e11r1-s-->{% if truthy(__auth__) %}<p class="{{ __VIEW_ID__ }}-e11r1k11 subtitle" role="status"><!--s:o:{{ __VIEW_ID__ }}-e11r1k11o1-s-->{{ '' if (done) is none else (done) }}<!--s:o:{{ __VIEW_ID__ }}-e11r1k11o1-e-->/<!--s:o:{{ __VIEW_ID__ }}-e11r1k11o2-s-->{{ '' if (count) is none else (count) }}<!--s:o:{{ __VIEW_ID__ }}-e11r1k11o2-e--> đã xong</p>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e11r1-e-->            <!--s:r:{{ __VIEW_ID__ }}-e11r2-s-->{% if (truthy(__auth__) and (count > 0)) %}<progress class="{{ __VIEW_ID__ }}-e11r2k11 progress-bar"{% set __a = done %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}{% set __a = count %}{% if __a is not none and __a is not false %} max="{{ __a }}"{% endif %}></progress>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e11r2-e-->        </header>
+
+        <!--s:r:{{ __VIEW_ID__ }}-e1r1-s-->{% if truthy(__auth__) %}<section class="{{ __VIEW_ID__ }}-e1r1k11 card account-bar">
+            <div class="{{ __VIEW_ID__ }}-e1r1k111 account-main">
+                <span class="{{ __VIEW_ID__ }}-e1r1k1111 avatar" aria-hidden="true">
+                    <svg class="{{ __VIEW_ID__ }}-e1r1k11111" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="{{ __VIEW_ID__ }}-e1r1k111111" d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle class="{{ __VIEW_ID__ }}-e1r1k111112" cx="12" cy="7" r="4"></circle></svg>
+                </span>
+                <div class="{{ __VIEW_ID__ }}-e1r1k1112 account-info">
+                    <strong class="{{ __VIEW_ID__ }}-e1r1k11121"><!--s:o:{{ __VIEW_ID__ }}-e1r1k11121o1-s-->{{ '' if (__auth__.name) is none else (__auth__.name) }}<!--s:o:{{ __VIEW_ID__ }}-e1r1k11121o1-e--></strong>
+                    <span class="{{ __VIEW_ID__ }}-e1r1k11122"><!--s:o:{{ __VIEW_ID__ }}-e1r1k11122o1-s-->{{ '' if (__auth__.email) is none else (__auth__.email) }}<!--s:o:{{ __VIEW_ID__ }}-e1r1k11122o1-e--></span>
+                </div>
+            </div>
+            <button class="{{ __VIEW_ID__ }}-e1r1k112 btn-ghost" type="button" id="logout-btn"{% if truthy(authBusy) %} disabled{% endif %}>Đăng xuất</button>
+        </section>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e1r1-e-->
+        <!--s:r:{{ __VIEW_ID__ }}-e1r2-s-->{% if truthy(__auth__) %}<section class="{{ __VIEW_ID__ }}-e1r2k11 workspace">
+            <form class="{{ __VIEW_ID__ }}-e1r2k111 card composer-card" id="todo-form">
+                <label class="{{ __VIEW_ID__ }}-e1r2k1111" for="title">Việc mới</label>
+                <div class="{{ __VIEW_ID__ }}-e1r2k1112 composer">
+                    <input class="{{ __VIEW_ID__ }}-e1r2k11121" id="title" name="title" placeholder="Ví dụ: Đọc tài liệu Saola" required maxlength="255">
+                    <button class="{{ __VIEW_ID__ }}-e1r2k11122 btn-primary" type="submit"{% if truthy(busy) %} disabled{% endif %}>Thêm</button>
+                </div>
+            </form>
+            <!--s:r:{{ __VIEW_ID__ }}-e1r2k11r1-s-->{% if truthy(error) %}<p class="{{ __VIEW_ID__ }}-e1r2k11r1k11 alert" id="storage-error" role="alert"><!--s:o:{{ __VIEW_ID__ }}-e1r2k11r1k11o1-s-->{{ '' if (error) is none else (error) }}<!--s:o:{{ __VIEW_ID__ }}-e1r2k11r1k11o1-e--></p>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e1r2k11r1-e-->            <!--s:r:{{ __VIEW_ID__ }}-e1r2k11r2-s-->{% if (count == 0) %}<div class="{{ __VIEW_ID__ }}-e1r2k11r2k11 card empty-card">
+                <p class="{{ __VIEW_ID__ }}-e1r2k11r2k111 empty-title">Chưa có việc nào</p>
+                <p class="{{ __VIEW_ID__ }}-e1r2k11r2k112 empty-note">Thêm công việc đầu tiên ở ô phía trên để bắt đầu.</p>
+            </div>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e1r2k11r2-e-->            <!--s:r:{{ __VIEW_ID__ }}-e1r2k11r3-s-->{% if (count > 0) %}<ul class="{{ __VIEW_ID__ }}-e1r2k11r3k11 card todo-list" aria-label="Danh sách công việc">
+                <!--s:r:{{ __VIEW_ID__ }}-e1r2k11r3k11l1-s-->{% for item in items %}{% set __l1 = item.id %}<li class="{{ __VIEW_ID__ }}-e1r2k11r3k11l11-{{ __l1 }}">
+                    <button class="{{ __VIEW_ID__ }}-e1r2k11r3k11l111-{{ __l1 }} item-toggle" type="button"{% set __a = ('true' if truthy(item.done) else 'false') %}{% if __a is not none and __a is not false %} aria-pressed="{{ __a }}"{% endif %}{% if truthy(busy) %} disabled{% endif %}><!--s:o:{{ __VIEW_ID__ }}-e1r2k11r3k11l111o1-{{ __l1 }}-s-->{{ '' if (item.title) is none else (item.title) }}<!--s:o:{{ __VIEW_ID__ }}-e1r2k11r3k11l111o1-{{ __l1 }}-e--></button>
+                    <button class="{{ __VIEW_ID__ }}-e1r2k11r3k11l112-{{ __l1 }} item-delete" type="button" aria-label="Xóa {{ '' if (item.title) is none else (item.title) }}"{% if truthy(busy) %} disabled{% endif %}>Xóa</button>
+                </li>
+{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-e1r2k11r3k11l1-e-->            </ul>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e1r2k11r3-e-->        </section>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e1r2-e-->    </main>
+    <!--s:v:{{ __VIEW_ID__ }}-e-->{% endblock %}

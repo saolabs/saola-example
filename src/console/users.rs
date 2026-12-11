@@ -15,7 +15,12 @@ async fn create_user(
     name: String,
     console: &mut Console,
 ) -> laravel::Result<()> {
-    let user = create!(User { name: name, email: email.to_lowercase(), password: password }).await?;
+    let user = create!(User {
+        name: name,
+        email: email.to_lowercase(),
+        password: password
+    })
+    .await?;
     console.success(format!("Created user `{}`.", user.email));
     Ok(())
 }

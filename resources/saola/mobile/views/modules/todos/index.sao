@@ -1,0 +1,135 @@
+<script setup lang="ts">
+    @useAuth
+    @state(items: any[] = [])
+    @state(count: number = 0)
+    @state(done: number = 0)
+    @state(title: string = '')
+    @state(error: string = '')
+    @state(busy: boolean = false)
+    @state(liveStarted: boolean = false)
+
+    function show(next: any) {
+        setItems(next);
+        setCount(next.length);
+        setDone(next.filter((t: any) => t.done).length);
+    }
+
+    function startLive() {
+        if (liveStarted) return;
+        setLiveStarted(true);
+        App.API.getHttpService().listen(App.Router.href('api.todos.stream'), show);
+    }
+
+    async function load() {
+        const res = await App.API.getHttpService().get(App.Router.href('api.todos.index'));
+        show(res.data);
+    }
+
+    async function mounted() {
+        const ok = await App.Auth.restore();
+        if (!ok) {
+            App.Router.replace('mobile.auth.index');
+            return;
+        }
+        try {
+            await load();
+            startLive();
+        } catch {
+            setError('Không thể tải danh sách công việc.');
+        }
+    }
+
+    async function logout() {
+        if (busy) return;
+        setBusy(true);
+        await App.Auth.signOut();
+        show([]);
+        setError('');
+        setBusy(false);
+        App.Router.replace('mobile.auth.index');
+    }
+
+    async function add() {
+        const clean = title.trim();
+        if (busy || !clean) return;
+        setBusy(true);
+        setError('');
+        try {
+            await App.API.getHttpService().post(App.Router.href('api.todos.store'), { title: clean });
+            setTitle('');
+            await load();
+            setBusy(false);
+        } catch {
+            setError('Không thể thêm công việc.');
+            setBusy(false);
+        }
+    }
+
+    async function toggle(item: any) {
+        if (busy) return;
+        setBusy(true);
+        setError('');
+        try {
+            await App.API.getHttpService().request('PATCH', App.Router.href('api.todos.update', { id: item.id }), {
+                done: !item.done,
+            });
+            await load();
+            setBusy(false);
+        } catch {
+            setError('Không thể cập nhật công việc.');
+            setBusy(false);
+        }
+    }
+
+    async function remove(item: any) {
+        if (busy) return;
+        setBusy(true);
+        setError('');
+        try {
+            await App.API.getHttpService().delete(App.Router.href('api.todos.destroy', { id: item.id }));
+            await load();
+            setBusy(false);
+        } catch {
+            setError('Không thể xóa công việc.');
+            setBusy(false);
+        }
+    }
+</script>
+<template>
+    <main class="screen">
+        <header class="header">
+            <p class="eyebrow">SAOLA NATIVE · CONTEXT MOBILE</p>
+            <h1 class="title">Việc cần làm</h1>
+            <p class="subtitle" #if="__auth__">{{ done }}/{{ count }} đã xong</p>
+        </header>
+
+        <section class="card account-bar" #if="__auth__">
+            <div class="account-meta">
+                <p class="account-name">{{ __auth__.name }}</p>
+                <p class="account-email">{{ __auth__.email }}</p>
+            </div>
+            <button type="button" class="btn-ghost" @disabled(busy) @click(logout())>Đăng xuất</button>
+        </section>
+
+        <section class="todos" #if="__auth__">
+            <div class="card composer-card">
+                <label class="field-label">Việc mới</label>
+                <div class="composer">
+                    <input type="text" class="input composer-input" placeholder="Ví dụ: Đọc tài liệu Saola" @bind(title) />
+                    <button type="button" class="btn-add" @disabled(busy) @click(add())>Thêm</button>
+                </div>
+            </div>
+            <p class="alert" #if="error">{{ error }}</p>
+            <div class="card empty-card" #if="count == 0">
+                <p class="empty-title">Chưa có việc nào</p>
+                <p class="empty-note">Thêm công việc đầu tiên ở ô phía trên.</p>
+            </div>
+            <ul class="card list" #if="count > 0">
+                <li class="item" #foreach="items as item" #key="item.id">
+                    <button type="button" class="item-toggle" aria-pressed="{{ item.done ? 'true' : 'false' }}" @disabled(busy) @click(toggle(item))>{{ item.title }}</button>
+                    <button type="button" class="item-delete" @disabled(busy) @click(remove(item))>Xóa</button>
+                </li>
+            </ul>
+        </section>
+    </main>
+</template>

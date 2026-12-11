@@ -24,6 +24,16 @@ pub fn configure() -> ApplicationBuilder {
                 SaolaServiceProvider::new()
                     .with_context(ContextSpec::new("web").with_target(ContextTarget::WebHydrate))
                     .with_context(
+                        ContextSpec::new("app")
+                            .with_prefix("/app")
+                            .with_target(ContextTarget::WebHydrate),
+                    )
+                    .with_context(
+                        ContextSpec::new("mobile")
+                            .with_prefix("/mobile")
+                            .with_target(ContextTarget::WebHydrate),
+                    )
+                    .with_context(
                         ContextSpec::new("api")
                             .with_prefix("/api")
                             .with_target(ContextTarget::Api),

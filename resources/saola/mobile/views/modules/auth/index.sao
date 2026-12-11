@@ -1,0 +1,97 @@
+<script setup lang="ts">
+    @useAuth
+    @state(name: string = '')
+    @state(email: string = '')
+    @state(password: string = '')
+    @state(authMode: string = 'login')
+    @state(error: string = '')
+    @state(busy: boolean = false)
+
+    async function mounted() {
+        const ok = await App.Auth.restore();
+        if (ok) {
+            App.Router.replace('mobile.todos');
+        }
+    }
+
+    function setLogin() {
+        setAuthMode('login');
+        setError('');
+    }
+
+    function setRegister() {
+        setAuthMode('register');
+        setError('');
+    }
+
+    async function submitAuth() {
+        if (busy) return;
+        const cleanName = name.trim();
+        const cleanEmail = email.trim();
+        if (authMode == 'register' && !cleanName) {
+            setError('Vui lòng nhập họ tên.');
+            return;
+        }
+        if (!cleanEmail) {
+            setError('Vui lòng nhập email.');
+            return;
+        }
+        if (!password) {
+            setError('Vui lòng nhập mật khẩu.');
+            return;
+        }
+        if (authMode == 'register' && password.length < 8) {
+            setError('Mật khẩu cần tối thiểu 8 ký tự.');
+            return;
+        }
+        setBusy(true);
+        setError('');
+        try {
+            if (authMode == 'register') {
+                await App.API.getHttpService().post(App.Router.href('api.auth.register'), {
+                    name: cleanName,
+                    email: cleanEmail,
+                    password: password,
+                });
+            }
+            await App.Auth.signIn(cleanEmail, password);
+            setPassword('');
+            setBusy(false);
+            App.Router.replace('mobile.todos');
+        } catch {
+            setError('Không thể xác thực. Kiểm tra email và mật khẩu.');
+            setBusy(false);
+        }
+    }
+</script>
+<template>
+    <main class="screen">
+        <header class="header">
+            <p class="eyebrow">SAOLA NATIVE · CONTEXT MOBILE</p>
+            <h1 class="title">Việc cần làm</h1>
+            <p class="subtitle">Đăng nhập để đồng bộ theo tài khoản</p>
+        </header>
+
+        <section class="card auth-card">
+            <div class="auth-tabs">
+                <button type="button" class="tab" aria-selected="{{ authMode == 'login' ? 'true' : 'false' }}" @click(setLogin())>Đăng nhập</button>
+                <button type="button" class="tab" aria-selected="{{ authMode == 'register' ? 'true' : 'false' }}" @click(setRegister())>Đăng ký</button>
+            </div>
+            <p class="alert" #if="error">{{ error }}</p>
+            <div class="field" #if="authMode == 'register'">
+                <label class="field-label">Họ tên</label>
+                <input type="text" class="input" placeholder="Ví dụ: Alice" @bind(name) />
+            </div>
+            <div class="field">
+                <label class="field-label">Email</label>
+                <input type="email" class="input" placeholder="alice@example.test" @bind(email) />
+            </div>
+            <div class="field">
+                <label class="field-label">Mật khẩu</label>
+                <input type="password" class="input" placeholder="••••••••" @bind(password) />
+            </div>
+            <button type="button" class="btn-primary" @disabled(busy) @click(submitAuth())>{{ authMode == 'register' ? 'Tạo tài khoản' : 'Đăng nhập' }}</button>
+            <p class="hint">Tài khoản thử nghiệm: alice@example.test / bob@example.test (password)</p>
+        </section>
+    </main>
+</template>

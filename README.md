@@ -15,11 +15,11 @@ cargo run -- migrate
 cargo run -- serve --host 127.0.0.1 --port 8000
 ```
 
-Mở http://127.0.0.1:8000. Cơ sở dữ liệu ở `storage/app/todos.sqlite`. Đây là một danh sách chung dùng để thử nghiệm trên loopback, chưa có đăng nhập.
+Mở http://127.0.0.1:8000. Cơ sở dữ liệu ở `storage/app/todos.sqlite`. Mỗi tài khoản sở hữu danh sách công việc riêng; chạy `cargo run -- db:seed` để tạo sẵn tài khoản thử nghiệm `alice@example.test` và `bob@example.test` (mật khẩu `password`), hoặc tự đăng ký trực tiếp trên giao diện.
 
-## Chạy app native
+## Chạy app native (SwiftUI & Jetpack Compose sinh từ `.sao`)
 
-Dùng Xcode với SDK macOS và iOS Simulator. Nếu có nhiều bản Xcode, đặt `DEVELOPER_DIR` tới `Contents/Developer` của bản cần dùng. Giữ Laravel chạy ở cổng 8000.
+Dùng Xcode với SDK macOS và iOS Simulator (nếu có nhiều bản Xcode, đặt `DEVELOPER_DIR` tới `Contents/Developer` của bản cần dùng), hoặc `--emit=compose` cho Android. Giữ Laravel chạy ở cổng 8000.
 
 ```sh
 bash scripts/build-native.sh macos
@@ -29,13 +29,15 @@ bash scripts/build-native.sh ios
 # Sau khi khởi động iPhone trong Simulator:
 xcrun simctl install booted build/ios/SaolaTodo.app
 xcrun simctl launch booted org.saolabs.example.todo
+
+bash scripts/build-native.sh android   # sinh mã Compose vào platforms/android/generated/
 ```
 
-SwiftUI đóng gói giao diện trong app và dùng `URLSession` gọi API trên máy đang chạy Laravel. Mở lại hoặc bấm **Tải lại danh sách** để thấy thay đổi từ client khác.
+Script tự chạy `cargo run -- saola:export-dist`, gọi `rust-saoc native-build` biên dịch `resources/saola/mobile/views/modules/todos/index.sao` + `resources/saola/mobile/assets/css/app.css` ra SwiftUI/Compose (dùng chung `SaolaKit`), và đóng gói bản macOS/iOS mà không cần viết logic HTTP/Auth bằng tay.
 
 ## Chạy bản đóng gói (Tauri, WebView)
 
-Dự án Tauri 2 ở `platforms/tauri/src-tauri` mang bản dist của giao diện `.sao` và gọi API Laravel bằng `fetch` của WebView (CORS do máy chủ cấp). Cùng một view `todo.sao` với web, không sửa nguồn. Token đăng nhập (khi ví dụ có đăng nhập) nằm trong keychain nhờ crate `saola-native`; ba lệnh `secure_get/set/delete` đăng ký ở `platforms/tauri/src-tauri/src/lib.rs`.
+Dự án Tauri 2 ở `platforms/tauri/src-tauri` mang bản dist của giao diện `.sao` và gọi API Laravel bằng `fetch` của WebView (CORS do máy chủ cấp). Cùng cấu trúc view `modules/todos/index.sao`. Token đăng nhập (khi ví dụ có đăng nhập) nằm trong keychain nhờ crate `saola-native`; ba lệnh `secure_get/set/delete` đăng ký ở `platforms/tauri/src-tauri/src/lib.rs`.
 
 ```sh
 npm ci
@@ -44,9 +46,9 @@ npm run desktop:build                             # bộ cài cho máy đang bui
 cd platforms/tauri && npx tauri ios dev "iPhone 17"     # iOS Simulator (cần Xcode và package.json có script "tauri")
 ```
 
-- `npm run dist:app` dựng `build/tauri/web` (Tauri đọc thư mục này) bằng `sao-dist --mode app`: router `hash`, Bearer, `apiUrl` lấy từ `SAOLA_DIST_API_URL`.
+- `npm run dist:app` dựng `build/tauri/app` từ context `app` (`sao-dist --app main:desktop --mode app`): router `hash`, Bearer, `apiUrl` lấy từ `SAOLA_DIST_API_URL`.
 - Đã chạy thật vòng ghi/đọc/xoá token qua keychain trên macOS (`.app`), iOS Simulator và emulator Android 15 (`platforms/tauri/src-tauri/gen/android`). Chưa chạy: máy thật, Windows, Linux.
-- Chưa có: màn hình đăng nhập trong ví dụ, lưu cục bộ khi mất mạng, CSP chặt (`csp: null`).
+- Chưa có: lưu cục bộ khi mất mạng, CSP chặt (`csp: null`).
 
 ## Thư mục
 
@@ -54,20 +56,23 @@ Biên dịch ghi mã nguồn của từng nền tảng vào `platforms/<tên>/`;
 
 | Thư mục | Vai trò |
 |---|---|
-| `resources/saola/` | thứ bạn viết: view `.sao`, script, CSS |
-| `platforms/web/generated/` | mã biên dịch từ `.sao` (JS/TS client, template server); gitignore |
-| `platforms/tauri/src-tauri/` | dự án Tauri (desktop, iOS, Android qua WebView) |
-| `platforms/ios/` | app SwiftUI viết tay |
-| `build/web/` | `npm run dist`: SPA cho web |
-| `build/tauri/web/` | `npm run dist:app`: SPA cho Tauri (Bearer, API tuyệt đối) |
-| `build/macos`, `build/ios` | `scripts/build-native.sh` |
+| `resources/saola/web/themes/default/` | context `web` dạng theme hệ thống (`{app,assets,views,lang}`) |
+| `resources/saola/app/` | context `app` dạng view trực tiếp (`{app,assets/css/app.css,views}`) cho Desktop Tauri |
+| `resources/saola/mobile/` | context `mobile` dạng view trực tiếp (`{app,assets/css/app.css,views}`) cho SwiftUI & Compose |
+| `platforms/web/generated/` | mã biên dịch cho web |
+| `platforms/tauri/src-tauri/` | dự án Tauri cho desktop (tải `build/tauri/app`) |
+| `platforms/ios/` | entrypoint `SaolaNativeApp.swift` + mã sinh `generated/` |
+| `platforms/android/` | entrypoint `SaolaNativeActivity.kt` + mã Compose sinh `generated/` |
+| `build/web/` | `npm run dist`: SPA cho `web` |
+| `build/tauri/app/` | `npm run dist:app`: SPA cho Tauri desktop (`app`) |
+| `build/macos`, `build/ios` | `scripts/build-native.sh` (liên kết `SaolaKit` + mã `.sao` biên dịch) |
 
 ## Cấu trúc
 
-- `src/app.rs` giữ cấu hình Laravel và đăng ký Saola với hai context `web` và `api`.
+- `src/app.rs` giữ cấu hình Laravel và đăng ký 4 context `web`, `app`, `mobile`, `api`.
 - `src/modules/todos/` khai báo route, xử lý HTTP và giữ truy vấn trong service. API hỗ trợ GET/POST `/api/todos` và PATCH/DELETE `/api/todos/{id}`.
-- `resources/saola/web/themes/default/` chứa view và tài nguyên nguồn. Script build sinh Jinja và view TypeScript từ cùng file `.sao`. Laravel render danh sách qua `SaolaPage`. Saola Client nhận DOM đã render và gắn sự kiện cho form, nút hoàn thành và nút xóa. Sau khi ghi qua API thành công, trang tải lại danh sách từ server.
-- `platforms/ios/` chứa màn hình SwiftUI và client HTTP. Đây là client mẫu viết tay để đối chiếu với hướng sinh UI từ `.sao` sau này.
+- `resources/saola/web/themes/default/` là ví dụ context dùng theme (`assets/css/app.css`, `views/modules/todos/index.sao`); `app/` và `mobile/` là ví dụ context view trực tiếp (`standalone`). `sao-dist` tự phát hiện `assets/css/app.css` của từng context/theme mà không cần cấu hình tay.
+- `platforms/ios/` và `platforms/android/` chỉ giữ entrypoint mỏng; toàn bộ màn hình và logic client sinh từ `.sao`.
 - `.agents/` chứa hướng dẫn Laravel do installer sinh và hướng dẫn Saola do lệnh `cargo run -- saola:agents` cài vào project.
 
 ```sh
@@ -77,4 +82,7 @@ cargo test
 
 ## Phạm vi đóng gói
 
-macOS và iOS Simulator có bản SwiftUI. Android, Windows và Linux là các đích dự kiến của client Compose, hiện chưa có bộ build. Các client cài đặt mang theo giao diện và chạy cùng API Todo.
+- **Build tất cả trên máy hiện tại**: `npm run build:all` (`cargo run -- saola:build all`)
+- **Desktop (Tauri — macOS / Windows / Linux)**: `npm run desktop:build` → `build/desktop/` (`.app` + `.dmg`, `.msi`/`*-setup.exe`, `.deb`/`.AppImage`/`.rpm`)
+- **Native macOS / iOS / Android**: `npm run native:macos` (`build/macos/SaolaTodo.app` + `.dmg`), `npm run native:ios` (`build/ios/SaolaTodo.app`, thêm `-- --device` để đóng gói `.ipa`), `npm run native:android` (`build/android/SaolaTodo.apk`)
+- **CI đa hệ điều hành**: `npm run ci:init` (`cargo run -- saola:ci:init`) sinh `.github/workflows/saola-release.yml` chạy trên `macos-latest`, `windows-latest`, `ubuntu-latest`.

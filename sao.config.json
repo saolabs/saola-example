@@ -1,14 +1,39 @@
 {
+  "$schema": "../builder/schema/sao.config.schema.json",
   "paths": {
     "resources": "resources/saola",
     "saoView": "resources/saola",
     "bladeView": "platforms/web/generated/blade",
     "compiled": "platforms/web/generated/js",
-    "public": "platforms/web/generated/public"
+    "public": "platforms/web/generated/public",
+    "platforms": "platforms",
+    "build": "build",
+    "runtime": "storage/saola/dist-runtime.json"
+  },
+  "defaults": {
+    "apiUrl": "${SAOLA_DIST_API_URL:-http://127.0.0.1:8000}",
+    "desktop": {
+      "engine": "tauri"
+    },
+    "mobile": {
+      "engine": "tauri"
+    },
+    "auth": {
+      "mode": "bearer",
+      "endpoints": {
+        "session": "/api/auth/session",
+        "login": "/api/auth/token",
+        "logout": "/api/auth/logout",
+        "refresh": "/api/auth/refresh"
+      }
+    }
   },
   "contexts": {
     "web": {
       "name": "Web",
+      "mode": "theme",
+      "theme": "default",
+      "namespace": "web",
       "app": [],
       "views": {
         "web": "web/themes/default/views"
@@ -36,16 +61,91 @@
             "__layout__": "web.layouts."
           }
         },
-        "assets": [
-          {
-            "from": "resources/saola/web/themes/default/todo.css",
-            "to": "assets/todo.css"
+        "auth": {
+          "options": {
+            "endpoints": {
+              "session": "/api/auth/session",
+              "login": "/api/auth/token",
+              "logout": "/api/auth/logout",
+              "refresh": "/api/auth/refresh"
+            }
           }
-        ],
-        "styles": [
-          "/assets/todo.css"
-        ],
-        "apiUrl": "http://127.0.0.1:8031"
+        }
+      }
+    },
+    "app": {
+      "name": "App",
+      "mode": "standalone",
+      "namespace": "app",
+      "app": [],
+      "views": {
+        "app": "app/views"
+      },
+      "blade": {
+        "app": "app"
+      },
+      "compiled": {
+        "views": "app/views",
+        "app": "app/app",
+        "registry": "app/registry.js"
+      },
+      "router": {
+        "mode": "hash"
+      },
+      "dist": {
+        "html": {
+          "title": "Việc cần làm — Desktop",
+          "lang": "vi",
+          "containerId": "app-root"
+        },
+        "view": {
+          "systemData": {
+            "__base__": "app.",
+            "__layout__": "app.layouts."
+          }
+        }
+      }
+    },
+    "mobile": {
+      "name": "Mobile",
+      "mode": "standalone",
+      "namespace": "mobile",
+      "extends": "app",
+      "fallbackLayout": "_native.shell",
+      "app": [],
+      "views": {
+        "mobile": "mobile/views"
+      },
+      "blade": {
+        "mobile": "mobile"
+      },
+      "compiled": {
+        "views": "mobile/views",
+        "app": "mobile/app",
+        "registry": "mobile/registry.js"
+      },
+      "router": {
+        "mode": "hash"
+      }
+    }
+  },
+  "apps": {
+    "main": {
+      "name": "Saola Todo",
+      "id": "org.saolabs.example.todo",
+      "context": "app",
+      "targets": {
+        "web": "web",
+        "desktop": true,
+        "mobile": false,
+        "ios": {
+          "context": "mobile",
+          "engine": "swiftui"
+        },
+        "android": {
+          "context": "mobile",
+          "engine": "compose"
+        }
       }
     }
   },

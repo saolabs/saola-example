@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "identifier": "org.saolabs.example.todo",
   "build": {
-    "frontendDist": "../../../build/tauri/web"
+    "frontendDist": "../../../build/tauri/app"
   },
   "app": {
     "windows": [

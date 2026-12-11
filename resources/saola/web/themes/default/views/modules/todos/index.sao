@@ -1,0 +1,218 @@
+<script setup lang="ts">
+    @vars(todos: any[] = [], total: number = 0, completed: number = 0)
+    @useAuth
+    @state(items: any[] = todos)
+    @state(count: number = total)
+    @state(done: number = completed)
+    @state(error: string = '')
+    @state(busy: boolean = false)
+    @state(authBusy: boolean = false)
+
+    let stream: EventSource | undefined;
+    let streamAbort: AbortController | undefined;
+    let stopAuthWatch: (() => void) | undefined;
+
+    function isBearer(): boolean {
+        return typeof window !== "undefined" && (window as any).APP_CONFIGS?.auth?.mode === "bearer";
+    }
+
+    function todoRoute(action: string): string {
+        return `${isBearer() ? "api" : "web"}.todos.${action}`;
+    }
+
+    function show(next: any[]) {
+        setItems(next);
+        setCount(next.length);
+        setDone(next.filter((t: any) => t.done).length);
+    }
+
+    function stopStream() {
+        stream?.close();
+        stream = undefined;
+        streamAbort?.abort();
+        streamAbort = undefined;
+    }
+
+    async function readBearerStream(url: string, controller: AbortController) {
+        const bearer = App.Auth.bearerFor(new URL(url, window.location.origin));
+        if (!bearer) return;
+        const response = await fetch(url, {
+            headers: { Accept: "text/event-stream", Authorization: `Bearer ${bearer}` },
+            credentials: "omit",
+            signal: controller.signal,
+        });
+        if (!response.ok || !response.body) return;
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let eventName = "message";
+        let dataLines: string[] = [];
+        while (!controller.signal.aborted) {
+            const { value, done: ended } = await reader.read();
+            if (ended) break;
+            buffer += decoder.decode(value, { stream: true });
+            let newline = buffer.indexOf("\n");
+            while (newline !== -1) {
+                const line = buffer.slice(0, newline).replace(/\r$/, "");
+                buffer = buffer.slice(newline + 1);
+                if (line === "") {
+                    if (eventName === "update" && dataLines.length > 0) {
+                        show(JSON.parse(dataLines.join("\n")));
+                    }
+                    eventName = "message";
+                    dataLines = [];
+                } else if (line.startsWith("event:")) {
+                    eventName = line.slice(6).trim();
+                } else if (line.startsWith("data:")) {
+                    dataLines.push(line.slice(5).trimStart());
+                }
+                newline = buffer.indexOf("\n");
+            }
+        }
+    }
+
+    function startStream() {
+        stopStream();
+        if (!App.Auth.check()) return;
+        const url = App.Router.href(todoRoute("stream"));
+        if (isBearer()) {
+            const controller = new AbortController();
+            streamAbort = controller;
+            void readBearerStream(url, controller).catch(() => {});
+            return;
+        }
+        stream = new EventSource(url);
+        stream.addEventListener("update", (event) =>
+            show(JSON.parse((event as MessageEvent).data)),
+        );
+    }
+
+    async function load(): Promise<void> {
+        if (!App.Auth.check()) {
+            show([]);
+            return;
+        }
+        const http = App.API.getHttpService();
+        const next = (await http.get(App.Router.href(todoRoute("index")))).data;
+        show(next);
+    }
+
+    function mounted() {
+        if (!App.Auth.check()) {
+            App.Router.replace(App.Router.href("web.auth.index"));
+            return;
+        }
+        stopAuthWatch = App.Auth.subscribe((change) => {
+            if (!change.user) {
+                stopStream();
+                show([]);
+                App.Router.replace(App.Router.href("web.auth.index"));
+            }
+        });
+        if (isBearer() || count === 0) void load().catch(() => {});
+        startStream();
+    }
+
+    function unmounted() {
+        stopAuthWatch?.();
+        stopAuthWatch = undefined;
+        stopStream();
+    }
+
+    async function signOut() {
+        if (authBusy) return;
+        setAuthBusy(true);
+        stopStream();
+        try {
+            await App.Auth.client.logout();
+        } catch {
+            /* Đã đăng xuất cục bộ */
+        }
+        show([]);
+        setError("");
+        setAuthBusy(false);
+        App.Router.replace(App.Router.href("web.auth.index"));
+    }
+
+    async function change(
+        method: string,
+        route: string,
+        params?: object,
+        payload?: object,
+    ): Promise<boolean> {
+        if (busy) return false;
+        setBusy(true);
+        setError("");
+        try {
+            const http = App.API.getHttpService();
+            await http.request(
+                method,
+                App.Router.href(todoRoute(route), params ?? {}),
+                payload ?? null,
+            );
+            const next = (await http.get(App.Router.href(todoRoute("index")))).data;
+            show(next);
+            setBusy(false);
+            return true;
+        } catch {
+            setError("Không thể lưu thay đổi. Thử lại sau.");
+            setBusy(false);
+            return false;
+        }
+    }
+
+    async function add(event: SubmitEvent) {
+        event.preventDefault();
+        const form = event.currentTarget as HTMLFormElement;
+        const title = String(new FormData(form).get("title") ?? "").trim();
+        if (title && (await change("POST", "store", {}, { title })))
+            form.reset();
+    }
+</script>
+<template>
+    @await
+    @pageStart
+    <main class="shell">
+        <header class="page-head">
+            <span class="badge">CÔNG VIỆC CÁ NHÂN</span>
+            <h1>Việc cần làm</h1>
+            <p class="subtitle" role="status" #if="__auth__">{{ done }}/{{ count }} đã xong</p>
+            <progress class="progress-bar" value="{{ done }}" max="{{ count }}" #if="__auth__ && count > 0"></progress>
+        </header>
+
+        <section class="card account-bar" #if="__auth__">
+            <div class="account-main">
+                <span class="avatar" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                </span>
+                <div class="account-info">
+                    <strong>{{ __auth__.name }}</strong>
+                    <span>{{ __auth__.email }}</span>
+                </div>
+            </div>
+            <button type="button" id="logout-btn" class="btn-ghost" @disabled(authBusy) @click(signOut())>Đăng xuất</button>
+        </section>
+
+        <section class="workspace" #if="__auth__">
+            <form id="todo-form" class="card composer-card" @submit(add(event))>
+                <label for="title">Việc mới</label>
+                <div class="composer">
+                    <input id="title" name="title" placeholder="Ví dụ: Đọc tài liệu Saola" required maxlength="255">
+                    <button type="submit" class="btn-primary" @disabled(busy)>Thêm</button>
+                </div>
+            </form>
+            <p id="storage-error" class="alert" role="alert" #if="error">{{ error }}</p>
+            <div class="card empty-card" #if="count == 0">
+                <p class="empty-title">Chưa có việc nào</p>
+                <p class="empty-note">Thêm công việc đầu tiên ở ô phía trên để bắt đầu.</p>
+            </div>
+            <ul class="card todo-list" #if="count > 0" aria-label="Danh sách công việc">
+                <li #foreach="items as item" #key="item.id">
+                    <button type="button" class="item-toggle" aria-pressed="{{ item.done ? 'true' : 'false' }}" @disabled(busy) @click(change('PATCH', 'update', { id: item.id }, { done: !item.done }))>{{ item.title }}</button>
+                    <button type="button" class="item-delete" aria-label="Xóa {{ item.title }}" @disabled(busy) @click(change('DELETE', 'destroy', { id: item.id }))>Xóa</button>
+                </li>
+            </ul>
+        </section>
+    </main>
+    @pageEnd
+</template>
