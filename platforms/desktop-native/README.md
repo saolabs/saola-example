@@ -2,7 +2,7 @@
 
 Không có màn hình nào viết tay ở đây. `generated/` do `rust-saoc native-build --emit=rust` sinh từ
 `resources/saola/mobile/views/**/*.sao`, CSS trong `mobile/assets/css` và `storage/saola/dist-runtime.json`.
-`src/main.rs` chỉ là vỏ; runtime (dịch vụ `App.*`, widget) là crate `saolakit` (mã ở `saola-native/rust`).
+`src/main.rs` chỉ là vỏ; runtime (dịch vụ `App.*`, widget) nằm ở crate `saola-native` (feature `desktop`, trong vỏ app mang tên `saolakit`).
 
 ## Build
 
@@ -29,7 +29,7 @@ Server: `cargo run -- serve` (cổng 8000). Tài khoản mẫu nằm trong `data
 
 Địa chỉ API lấy từ `apiUrl` của đích lúc build; `SAOLA_API_URL` ghi đè lúc chạy.
 
-- **Linux:** cần `libgtk-4-dev libadwaita-1-dev libssl-dev pkg-config`; GTK ≥ 4.12, libadwaita ≥ 1.5.
+- **Linux:** cần `libgtk-4-dev libadwaita-1-dev libssl-dev libdbus-1-dev pkg-config`; GTK ≥ 4.12, libadwaita ≥ 1.5.
 - **macOS** (để xem bản GTK): `brew install gtk4 libadwaita pkgconf`.
 - **Windows:** Rust (MSVC) và Windows App Runtime.
 
@@ -37,6 +37,7 @@ Server: `cargo run -- serve` (cổng 8000). Tài khoản mẫu nằm trong `data
 
 - Linux (container Debian trixie arm64, Xvfb): đăng nhập, sai mật khẩu, danh sách, thêm, đánh dấu/bỏ, xoá,
   tự cập nhật qua SSE, đăng xuất, sáng và tối.
+- Linux (13/12, gnome-keyring): đóng rồi mở lại app vẫn còn đăng nhập; đăng xuất rồi mở lại thì về màn đăng nhập.
 - Windows: **chỉ** `clippy` cho `x86_64-pc-windows-msvc` từ macOS. Chưa link, chưa chạy.
 - macOS: `saola:build macos` (13/12) ra binary, mở lên không sập; chưa thao tác trong cửa sổ.
 
@@ -47,7 +48,7 @@ Trình biên dịch mới phủ đủ cho hai view này.
 - Báo lỗi lúc biên dịch: `@include`, component, `@useBlock`, `@for`, `@submit`/`<form>`, sự kiện ngoài `@click`,
   `<select>`, `<textarea>`, `<img>`, `<table>`, checkbox/radio, `declare function`, i18n `text()`.
 - Bỏ qua không báo: thuộc tính CSS bộ dựng không đọc (`justify-content`, `position`, grid…).
-- Runtime: token chỉ nằm trong RAM (mở lại phải đăng nhập), chuyển màn chưa có ngăn xếp quay lại,
+- Runtime: chuyển màn chưa có ngăn xếp quay lại,
   Enter trong ô nhập không gửi, chưa đóng gói `.deb`/`.msi`.
 - WinUI: gạch ngang chữ là đường kẻ (đúng với chữ một dòng), sáng/tối đọc một lần lúc mở,
   ô mật khẩu theo kiểu mặc định của Windows.
