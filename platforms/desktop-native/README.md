@@ -2,7 +2,7 @@
 
 Không có màn hình nào viết tay ở đây. `generated/` do `rust-saoc native-build --emit=rust` sinh từ
 `resources/saola/mobile/views/**/*.sao`, CSS trong `mobile/assets/css` và `storage/saola/dist-runtime.json`.
-`src/main.rs` chỉ là vỏ; runtime (dịch vụ `App.*`, widget) ở `saola-native/rust` (`saolakit`).
+`src/main.rs` chỉ là vỏ; runtime (dịch vụ `App.*`, widget) là crate `saolakit` (mã ở `saola-native/rust`).
 
 ## Build
 
