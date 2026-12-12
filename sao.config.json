@@ -137,6 +137,18 @@
       "targets": {
         "web": "web",
         "desktop": true,
+        "linux": {
+          "context": "mobile",
+          "engine": "native"
+        },
+        "windows": {
+          "context": "mobile",
+          "engine": "native"
+        },
+        "macos": {
+          "context": "mobile",
+          "engine": "native"
+        },
         "mobile": false,
         "ios": {
           "context": "mobile",

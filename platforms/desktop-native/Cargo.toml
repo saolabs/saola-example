@@ -1,0 +1,10 @@
+[package]
+name = "saola-todo-desktop"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+saolakit = { path = "../../../saola-native/rust" }
+
+[workspace]
