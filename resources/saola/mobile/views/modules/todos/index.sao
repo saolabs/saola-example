@@ -1,17 +1,25 @@
 <script setup lang="ts">
+    import type {Todo} from '@app/types';
     @useAuth
-    @state(items: any[] = [])
+    @state(items: Todo[] = [])
     @state(count: number = 0)
     @state(done: number = 0)
     @state(title: string = '')
+    @state(priority: string = 'normal')
+    @state(due: string = '')
+    @state(filter: string = 'all')
+    @state(query: string = '')
+    @state(editing: number = 0)
+    @state(draft: string = '')
     @state(error: string = '')
     @state(busy: boolean = false)
     @state(liveStarted: boolean = false)
+    @computed(visible: Todo[] = items.filter(t => (filter == 'all' || (filter == 'done' ? t.done : !t.done)) && String(t.title).toLowerCase().includes(query.trim().toLowerCase())))
 
-    function show(next: any) {
+    function show(next: Todo[]) {
         setItems(next);
         setCount(next.length);
-        setDone(next.filter((t: any) => t.done).length);
+        setDone(next.filter((t: Todo) => t.done).length);
     }
 
     function startLive() {
@@ -55,8 +63,10 @@
         setBusy(true);
         setError('');
         try {
-            await App.API.getHttpService().post(App.Router.href('api.todos.store'), { title: clean });
+            await App.API.getHttpService().post(App.Router.href('api.todos.store'), { title: clean, priority: priority, due: due });
             setTitle('');
+            setPriority('normal');
+            setDue('');
             await load();
             setBusy(false);
         } catch {
@@ -65,7 +75,7 @@
         }
     }
 
-    async function toggle(item: any) {
+    async function toggle(item: Todo) {
         if (busy) return;
         setBusy(true);
         setError('');
@@ -81,7 +91,32 @@
         }
     }
 
-    async function remove(item: any) {
+    function startEdit(item: Todo) {
+        setEditing(item.id);
+        setDraft(item.title);
+    }
+
+    function cancelEdit() {
+        setEditing(0);
+    }
+
+    async function saveEdit() {
+        const clean = draft.trim();
+        if (busy || !clean) return;
+        setBusy(true);
+        setError('');
+        try {
+            await App.API.getHttpService().request('PATCH', App.Router.href('api.todos.update', { id: editing }), { title: clean });
+            setEditing(0);
+            await load();
+            setBusy(false);
+        } catch {
+            setError('Không thể đổi tên công việc.');
+            setBusy(false);
+        }
+    }
+
+    async function remove(item: Todo) {
         if (busy) return;
         setBusy(true);
         setError('');
@@ -94,42 +129,128 @@
             setBusy(false);
         }
     }
+
+    async function clearDone() {
+        if (busy) return;
+        setBusy(true);
+        setError('');
+        try {
+            await App.API.getHttpService().post(App.Router.href('api.todos.clear'), {});
+            await load();
+            setBusy(false);
+        } catch {
+            setError('Không thể dọn việc đã xong.');
+            setBusy(false);
+        }
+    }
+
+    function lowPriority() { setPriority('low'); }
+    function normalPriority() { setPriority('normal'); }
+    function highPriority() { setPriority('high'); }
+    function noDue() { setDue(''); }
+    function dueToday() { setDue('today'); }
+    function dueTomorrow() { setDue('tomorrow'); }
+    function showAll() { setFilter('all'); }
+    function showOpen() { setFilter('open'); }
+    function showDone() { setFilter('done'); }
+    function goDevice() { App.Router.replace('mobile.device'); }
 </script>
 <template>
     <main class="screen">
-        <header class="header">
-            <p class="eyebrow">SAOLA NATIVE · CONTEXT MOBILE</p>
-            <h1 class="title">Việc cần làm</h1>
-            <p class="subtitle" #if="__auth__">{{ done }}/{{ count }} đã xong</p>
+        <header class="topbar" #if="__auth__">
+            <div class="topbar-meta">
+                <h1 class="hello">Chào, {{ __auth__.name }}</h1>
+                <p class="muted">{{ __auth__.email }}</p>
+            </div>
+            <button type="button" class="btn-quiet" @click(goDevice())>Thiết bị</button>
+            <button type="button" class="btn-quiet" @disabled(busy) @click(logout())>Thoát</button>
         </header>
 
-        <section class="card account-bar" #if="__auth__">
-            <div class="account-meta">
-                <p class="account-name">{{ __auth__.name }}</p>
-                <p class="account-email">{{ __auth__.email }}</p>
-            </div>
-            <button type="button" class="btn-ghost" @disabled(busy) @click(logout())>Đăng xuất</button>
-        </section>
-
-        <section class="todos" #if="__auth__">
-            <div class="card composer-card">
-                <label class="field-label">Việc mới</label>
-                <div class="composer">
-                    <input type="text" class="input composer-input" placeholder="Ví dụ: Đọc tài liệu Saola" @bind(title) />
-                    <button type="button" class="btn-add" @disabled(busy) @click(add())>Thêm</button>
+        <section class="hero" #if="__auth__">
+            <div class="hero-row">
+                <p class="hero-number">{{ done }}/{{ count }}</p>
+                <div class="grow">
+                    <p class="hero-note" #if="count == 0">Thêm việc đầu tiên ở ô bên dưới.</p>
+                    <p class="hero-note" #elseif="done == count">Xong hết rồi, nghỉ tay thôi!</p>
+                    <p class="hero-note" #else>Còn {{ count - done }} việc đang chờ bạn.</p>
                 </div>
             </div>
-            <p class="alert" #if="error">{{ error }}</p>
-            <div class="card empty-card" #if="count == 0">
-                <p class="empty-title">Chưa có việc nào</p>
-                <p class="empty-note">Thêm công việc đầu tiên ở ô phía trên.</p>
+            <div class="track">
+                <div class="segment segment-done" #foreach="items.filter(t => t.done) as item" #key="item.id"></div>
+                <div class="segment" #foreach="items.filter(t => !t.done) as item" #key="item.id"></div>
             </div>
-            <ul class="card list" #if="count > 0">
-                <li class="item" #foreach="items as item" #key="item.id">
-                    <button type="button" class="item-toggle" aria-pressed="{{ item.done ? 'true' : 'false' }}" @disabled(busy) @click(toggle(item))>{{ item.title }}</button>
-                    <button type="button" class="item-delete" @disabled(busy) @click(remove(item))>Xóa</button>
-                </li>
-            </ul>
         </section>
+
+        <form class="card composer" #if="__auth__" @submit(add())>
+            <div class="composer-row">
+                <input type="text" class="input grow" placeholder="Bạn cần làm gì?" aria-label="Việc mới" @bind(title) />
+                <button type="submit" class="btn-primary" @disabled(busy)>Thêm</button>
+            </div>
+            <div class="more" #if="title">
+                <div class="option-row">
+                    <p class="option-label">Ưu tiên</p>
+                    <div class="options">
+                        <button type="button" class="chip" aria-pressed="{{ priority == 'low' ? 'true' : 'false' }}" @click(lowPriority())>Thấp</button>
+                        <button type="button" class="chip" aria-pressed="{{ priority == 'normal' ? 'true' : 'false' }}" @click(normalPriority())>Thường</button>
+                        <button type="button" class="chip" aria-pressed="{{ priority == 'high' ? 'true' : 'false' }}" @click(highPriority())>Cao</button>
+                    </div>
+                </div>
+                <div class="option-row">
+                    <p class="option-label">Hạn</p>
+                    <div class="options">
+                        <button type="button" class="chip" aria-pressed="{{ due == '' ? 'true' : 'false' }}" @click(noDue())>Không</button>
+                        <button type="button" class="chip" aria-pressed="{{ due == 'today' ? 'true' : 'false' }}" @click(dueToday())>Hôm nay</button>
+                        <button type="button" class="chip" aria-pressed="{{ due == 'tomorrow' ? 'true' : 'false' }}" @click(dueTomorrow())>Ngày mai</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <p class="alert" #if="error">{{ error }}</p>
+
+        <nav class="segmented" #if="__auth__ && count > 0">
+            <button type="button" class="tab" aria-selected="{{ filter == 'all' ? 'true' : 'false' }}" @click(showAll())>Tất cả {{ count }}</button>
+            <button type="button" class="tab" aria-selected="{{ filter == 'open' ? 'true' : 'false' }}" @click(showOpen())>Đang làm {{ count - done }}</button>
+            <button type="button" class="tab" aria-selected="{{ filter == 'done' ? 'true' : 'false' }}" @click(showDone())>Đã xong {{ done }}</button>
+        </nav>
+
+        <input type="text" class="input search" placeholder="Tìm trong danh sách…" aria-label="Tìm việc" #if="__auth__ && count > 4" @bind(query) />
+
+        <div class="empty" #if="__auth__ && count == 0">
+            <p class="empty-mark">✓</p>
+            <p class="empty-title">Danh sách đang trống</p>
+            <p class="muted">Ghi một việc nhỏ để bắt đầu ngày mới.</p>
+        </div>
+        <div class="empty" #if="count > 0 && visible.length == 0">
+            <p class="empty-title">Không có việc nào khớp</p>
+            <p class="muted">Đổi bộ lọc hoặc từ khóa tìm kiếm.</p>
+        </div>
+
+        <ul class="card list" #if="visible.length > 0">
+            <li class="item" #foreach="visible as item" #key="item.id">
+                <form class="edit" #if="editing == item.id" @submit(saveEdit())>
+                    <input type="text" class="input grow" aria-label="Tên công việc" @bind(draft) />
+                    <button type="submit" class="btn-primary" @disabled(busy)>Lưu</button>
+                    <button type="button" class="btn-quiet" @click(cancelEdit())>Hủy</button>
+                </form>
+                <div class="row" #else>
+                    <button type="button" class="check" aria-label="Đánh dấu xong" aria-pressed="{{ item.done ? 'true' : 'false' }}" @disabled(busy) @click(toggle(item))>
+                        <span class="dot" @class({ 'dot-on': item.done })>✓</span>
+                    </button>
+                    <div class="body">
+                        <p class="item-title" @class({ 'item-done': item.done })>{{ item.title }}</p>
+                        <div class="meta" #if="item.priority != 'normal' || item.due_label">
+                            <p class="badge badge-high" #if="item.priority == 'high'">Ưu tiên cao</p>
+                            <p class="badge badge-low" #if="item.priority == 'low'">Ưu tiên thấp</p>
+                            <p class="badge badge-due" @class({ 'badge-late': item.overdue }) #if="item.due_label">{{ item.due_label }}</p>
+                        </div>
+                    </div>
+                    <button type="button" class="link" @disabled(busy) @click(startEdit(item))>Sửa</button>
+                    <button type="button" class="link link-danger" @disabled(busy) @click(remove(item))>Xóa</button>
+                </div>
+            </li>
+        </ul>
+
+        <button type="button" class="btn-quiet" #if="done > 0" @disabled(busy) @click(clearDone())>Dọn {{ done }} việc đã xong</button>
     </main>
 </template>

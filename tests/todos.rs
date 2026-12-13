@@ -178,3 +178,50 @@ async fn split_contexts_app_and_mobile_expose_their_own_boot_configs(app: Applic
     app.get("/mobile").await.assert_ok().assert_see("mobile.modules.todos.index");
     app.get("/mobile/login").await.assert_ok().assert_see("mobile.modules.auth.index");
 }
+
+#[laravel::test]
+async fn priority_due_rename_and_clearing_done_todos(app: Application) {
+    user("Alice", "alice@example.test").await;
+    let auth = format!("Bearer {}", token_for(&app, "alice@example.test").await);
+    let add = |body| app.post("/api/todos").header("authorization", &auth).json(body);
+
+    add(json!({ "title": "Thường" })).await.assert_created();
+    let urgent = add(json!({ "title": "Gấp", "priority": "high", "due": "today" }))
+        .await
+        .assert_created()
+        .assert_json(json!({ "priority": "high", "due_label": "Hôm nay", "overdue": false }))
+        .json();
+    add(json!({ "title": "x", "priority": "urgent" })).await.assert_status(422);
+    add(json!({ "title": "x", "due": "someday" })).await.assert_status(422);
+
+    let id = urgent["id"].as_i64().unwrap();
+    // chỉ đổi tên: trạng thái giữ nguyên
+    app.patch(&format!("/api/todos/{id}"))
+        .header("authorization", &auth)
+        .json(json!({ "title": "Gấp lắm" }))
+        .await
+        .assert_ok()
+        .assert_json(json!({ "title": "Gấp lắm", "done": false, "priority": "high" }));
+
+    app.patch(&format!("/api/todos/{id}")).header("authorization", &auth).json(json!({ "done": true })).await.assert_ok();
+    app.post("/api/todos/clear-done").header("authorization", &auth).await.assert_no_content();
+    let left = app.get("/api/todos").header("authorization", &auth).await.assert_ok().json();
+    assert_eq!(left.as_array().unwrap().len(), 1, "{left}");
+}
+
+#[laravel::test]
+async fn the_web_page_renders_the_list_on_the_server(app: Application) {
+    let alice = user("Alice", "alice@example.test").await;
+    let auth = format!("Bearer {}", token_for(&app, "alice@example.test").await);
+    for body in [json!({ "title": "Gấp", "priority": "high", "due": "today" }), json!({ "title": "Thường" })] {
+        app.post("/api/todos").header("authorization", &auth).json(body).await.assert_created();
+    }
+    // "Ưu tiên cao" chỉ có khi template SSR chạy (dữ liệu JSON không chứa chữ này)
+    app.get("/")
+        .acting_as(&alice)
+        .await
+        .assert_ok()
+        .assert_see("todo-form")
+        .assert_see("Ưu tiên cao")
+        .assert_dont_see("item item-hidden");
+}

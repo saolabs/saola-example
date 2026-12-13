@@ -33,6 +33,8 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Ghi âm thử ở màn Thiết bị.</string>
 	<key>CFBundleIdentifier</key>
 	<string>org.saolabs.example.todo</string>
 	<key>CFBundleExecutable</key>

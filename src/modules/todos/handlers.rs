@@ -12,11 +12,14 @@ use super::service::{self, Todo};
 #[laravel::input]
 pub struct NewTodo {
     title: String,
+    priority: Option<String>,
+    due: Option<String>,
 }
 
 #[laravel::input]
 pub struct UpdateTodo {
-    done: bool,
+    title: Option<String>,
+    done: Option<bool>,
 }
 
 async fn render_page(context: &str, view: &str, auth: Auth<User>, request: Request) -> laravel::Result<Response> {
@@ -64,7 +67,7 @@ pub async fn store(
 ) -> laravel::Result<(StatusCode, Json<Todo>)> {
     require_ability("todos")?;
     let input: NewTodo = request.json()?;
-    Ok((StatusCode::CREATED, Json(service::create(user.id, &input.title).await?)))
+    Ok((StatusCode::CREATED, Json(service::create(user.id, &input.title, input.priority.as_deref().unwrap_or("normal"), input.due.as_deref().unwrap_or("")).await?)))
 }
 
 pub async fn update(
@@ -74,12 +77,18 @@ pub async fn update(
 ) -> laravel::Result<Json<Todo>> {
     require_ability("todos")?;
     let input: UpdateTodo = request.json()?;
-    Ok(Json(service::set_done(user.id, id, input.done).await?))
+    Ok(Json(service::update(user.id, id, input.title.as_deref(), input.done).await?))
 }
 
 pub async fn destroy(Authenticated(user): Authenticated<User>, Params(id): Params<i64>) -> laravel::Result<StatusCode> {
     require_ability("todos")?;
     service::remove(user.id, id).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+pub async fn clear(Authenticated(user): Authenticated<User>) -> laravel::Result<StatusCode> {
+    require_ability("todos")?;
+    service::clear_done(user.id).await?;
     Ok(StatusCode::NO_CONTENT)
 }
 

@@ -1,0 +1,183 @@
+<script setup lang="ts">
+    @state(info: string = '')
+    @state(area: string = '')
+    @state(note: string = '')
+    @state(failed: boolean = false)
+    @state(recording: boolean = false)
+    @state(files: any[] = [])
+    @state(fileName: string = 'ghi-chu.txt')
+    @state(fileText: string = 'Xin chào từ Saola')
+    @state(clip: string = 'Saola')
+    @computed(recordings: any[] = files.filter(f => f.audio))
+    @computed(documents: any[] = files.filter(f => !f.audio))
+
+    function report(where: string, result: any, done: string) {
+        setArea(where);
+        setFailed(!result.ok);
+        setNote(result.ok ? done : String(result.error));
+    }
+
+    async function refresh() {
+        const res = await App.Native.listFiles();
+        if (res.ok) {
+            setFiles(res.files);
+        }
+    }
+
+    async function mounted() {
+        const res = await App.Native.info();
+        setInfo(res.ok ? res.platform + ' ' + res.version + ' · ' + res.model : String(res.error));
+        await refresh();
+    }
+
+    async function notifyNow() {
+        const res = await App.Native.notify('Saola', 'Thông báo gửi ngay', 0);
+        report('notify', res, 'Đã gửi thông báo.');
+    }
+
+    async function notifyLater() {
+        const res = await App.Native.notify('Saola', 'Thông báo hẹn sau 5 giây', 5);
+        report('notify', res, 'Đã hẹn, chờ 5 giây.');
+    }
+
+    async function startRecording() {
+        const res = await App.Native.startRecording();
+        if (res.ok) {
+            setRecording(true);
+        }
+        report('audio', res, 'Đang ghi âm…');
+    }
+
+    async function stopRecording() {
+        const res = await App.Native.stopRecording();
+        setRecording(false);
+        report('audio', res, 'Đã lưu bản ghi.');
+        await refresh();
+    }
+
+    async function play(name: string) {
+        const res = await App.Native.playAudio(name);
+        report('audio', res, 'Đang phát ' + name);
+    }
+
+    async function removeRecording(name: string) {
+        const res = await App.Native.deleteFile(name);
+        report('audio', res, 'Đã xóa ' + name);
+        await refresh();
+    }
+
+    async function save() {
+        const name = fileName.trim();
+        const res = await App.Native.writeFile(name, fileText);
+        report('file', res, 'Đã ghi ' + name);
+        await refresh();
+    }
+
+    async function open(name: string) {
+        const res = await App.Native.readFile(name);
+        if (res.ok) {
+            setFileName(name);
+            setFileText(String(res.text));
+        }
+        report('file', res, 'Đã đọc ' + name);
+    }
+
+    async function removeDocument(name: string) {
+        const res = await App.Native.deleteFile(name);
+        report('file', res, 'Đã xóa ' + name);
+        await refresh();
+    }
+
+    async function copy() {
+        const res = await App.Native.copy(clip);
+        report('system', res, 'Đã sao chép.');
+    }
+
+    async function paste() {
+        const res = await App.Native.paste();
+        if (res.ok) {
+            setClip(String(res.text));
+        }
+        report('system', res, 'Đã dán vào ô trên.');
+    }
+
+    async function share() {
+        const res = await App.Native.share(clip);
+        report('system', res, 'Đã mở bảng chia sẻ.');
+    }
+
+    async function vibrate() {
+        const res = await App.Native.vibrate();
+        report('system', res, 'Đã rung.');
+    }
+
+    function goTodos() {
+        App.Router.replace('mobile.todos');
+    }
+</script>
+<template>
+    <main class="screen">
+        <header class="topbar">
+            <div class="topbar-meta">
+                <h1 class="hello">Thiết bị</h1>
+                <p class="muted">{{ info }}</p>
+            </div>
+            <button type="button" class="btn-quiet" @click(goTodos())>Công việc</button>
+        </header>
+
+        <section class="card panel">
+            <h2 class="panel-title">Thông báo</h2>
+            <div class="actions">
+                <button type="button" class="btn-primary grow" @click(notifyNow())>Gửi ngay</button>
+                <button type="button" class="btn-quiet grow" @click(notifyLater())>Sau 5 giây</button>
+            </div>
+            <p class="note" @class({ 'note-fail': failed }) #if="area == 'notify'">{{ note }}</p>
+        </section>
+
+        <section class="card panel">
+            <h2 class="panel-title">Ghi âm</h2>
+            <button type="button" class="btn-primary wide" #if="!recording" @click(startRecording())>Bắt đầu ghi</button>
+            <button type="button" class="btn-danger wide" #else @click(stopRecording())>Dừng và lưu</button>
+            <p class="note" @class({ 'note-fail': failed }) #if="area == 'audio'">{{ note }}</p>
+            <ul class="files" #if="recordings.length > 0">
+                <li class="file" #foreach="recordings as file" #key="file.name">
+                    <p class="file-name grow">{{ file.name }}</p>
+                    <button type="button" class="link" @click(play(file.name))>Nghe</button>
+                    <button type="button" class="link link-danger" @click(removeRecording(file.name))>Xóa</button>
+                </li>
+            </ul>
+        </section>
+
+        <section class="card panel">
+            <h2 class="panel-title">Tệp</h2>
+            <input type="text" class="input" aria-label="Tên tệp" placeholder="Tên tệp" @bind(fileName) />
+            <input type="text" class="input" aria-label="Nội dung" placeholder="Nội dung" @bind(fileText) />
+            <button type="button" class="btn-primary wide" @click(save())>Ghi tệp</button>
+            <p class="note" @class({ 'note-fail': failed }) #if="area == 'file'">{{ note }}</p>
+            <ul class="files" #if="documents.length > 0">
+                <li class="file" #foreach="documents as file" #key="file.name">
+                    <div class="body">
+                        <p class="file-name">{{ file.name }}</p>
+                        <p class="muted">{{ file.size }} byte</p>
+                    </div>
+                    <button type="button" class="link" @click(open(file.name))>Đọc</button>
+                    <button type="button" class="link link-danger" @click(removeDocument(file.name))>Xóa</button>
+                </li>
+            </ul>
+        </section>
+
+        <section class="card panel">
+            <h2 class="panel-title">Hệ thống</h2>
+            <input type="text" class="input" aria-label="Chữ để sao chép hoặc chia sẻ" @bind(clip) />
+            <div class="actions">
+                <button type="button" class="btn-quiet grow" @click(copy())>Sao chép</button>
+                <button type="button" class="btn-quiet grow" @click(paste())>Dán</button>
+            </div>
+            <div class="actions">
+                <button type="button" class="btn-quiet grow" @click(share())>Chia sẻ</button>
+                <button type="button" class="btn-quiet grow" @click(vibrate())>Rung</button>
+            </div>
+            <p class="note" @class({ 'note-fail': failed }) #if="area == 'system'">{{ note }}</p>
+        </section>
+    </main>
+</template>

@@ -28,6 +28,9 @@ impl SaolaModule for Todos {
             ctx.patch("/todos/{id}", handlers::update)
                 .name("todos.update")
                 .middleware(Authenticate);
+            ctx.post("/todos/clear-done", handlers::clear)
+                .name("todos.clear")
+                .middleware(Authenticate);
             ctx.delete("/todos/{id}", handlers::destroy)
                 .name("todos.destroy")
                 .middleware(Authenticate);
@@ -50,6 +53,9 @@ impl SaolaModule for Todos {
                 .middleware(Authenticate::via::<TokenGuard>());
             ctx.patch("/todos/{id}", handlers::update)
                 .name("todos.update")
+                .middleware(Authenticate::via::<TokenGuard>());
+            ctx.post("/todos/clear-done", handlers::clear)
+                .name("todos.clear")
                 .middleware(Authenticate::via::<TokenGuard>());
             ctx.delete("/todos/{id}", handlers::destroy)
                 .name("todos.destroy")

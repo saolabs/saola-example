@@ -1,4 +1,5 @@
 <script setup lang="ts">
+    import type {ApiError} from '@app/types';
     @useAuth
     @state(name: string = '')
     @state(email: string = '')
@@ -63,35 +64,40 @@
             setBusy(false);
         }
     }
+    function goDevice() { App.Router.go('mobile.device'); }
 </script>
 <template>
     <main class="screen">
-        <header class="header">
-            <p class="eyebrow">SAOLA NATIVE · CONTEXT MOBILE</p>
-            <h1 class="title">Việc cần làm</h1>
-            <p class="subtitle">Đăng nhập để đồng bộ theo tài khoản</p>
+        <header class="brand">
+            <p class="logo">✓</p>
+            <h1 class="brand-title">Việc cần làm</h1>
+            <p class="muted center">Ghi nhanh, làm gọn, đồng bộ trên mọi thiết bị.</p>
         </header>
 
         <section class="card auth-card">
-            <div class="auth-tabs">
+            <div class="segmented">
                 <button type="button" class="tab" aria-selected="{{ authMode == 'login' ? 'true' : 'false' }}" @click(setLogin())>Đăng nhập</button>
                 <button type="button" class="tab" aria-selected="{{ authMode == 'register' ? 'true' : 'false' }}" @click(setRegister())>Đăng ký</button>
             </div>
-            <p class="alert" #if="error">{{ error }}</p>
-            <div class="field" #if="authMode == 'register'">
-                <label class="field-label">Họ tên</label>
-                <input type="text" class="input" placeholder="Ví dụ: Alice" @bind(name) />
-            </div>
-            <div class="field">
-                <label class="field-label">Email</label>
-                <input type="email" class="input" placeholder="alice@example.test" @bind(email) />
-            </div>
-            <div class="field">
-                <label class="field-label">Mật khẩu</label>
-                <input type="password" class="input" placeholder="••••••••" @bind(password) />
-            </div>
-            <button type="button" class="btn-primary" @disabled(busy) @click(submitAuth())>{{ authMode == 'register' ? 'Tạo tài khoản' : 'Đăng nhập' }}</button>
-            <p class="hint">Tài khoản thử nghiệm: alice@example.test / bob@example.test (password)</p>
+            <form class="auth-form" @submit(submitAuth())>
+                <div class="field" #if="authMode == 'register'">
+                    <label class="field-label">Họ tên</label>
+                    <input type="text" class="input" placeholder="Ví dụ: Alice" @bind(name) />
+                </div>
+                <div class="field">
+                    <label class="field-label">Email</label>
+                    <input type="email" class="input" placeholder="ban@example.test" @bind(email) />
+                </div>
+                <div class="field">
+                    <label class="field-label">Mật khẩu</label>
+                    <input type="password" class="input" placeholder="Tối thiểu 8 ký tự" @bind(password) />
+                </div>
+                <p class="alert" #if="error">{{ error }}</p>
+                <button type="submit" class="btn-primary" @disabled(busy)>{{ authMode == 'register' ? 'Tạo tài khoản' : 'Đăng nhập' }}</button>
+            </form>
         </section>
+
+        <p class="muted center">Tài khoản thử: alice@example.test hoặc bob@example.test, mật khẩu password.</p>
+        <button type="button" class="btn-quiet wide" @click(goDevice())>Thử tính năng thiết bị</button>
     </main>
 </template>

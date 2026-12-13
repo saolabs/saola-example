@@ -10,6 +10,7 @@ publish = false
 name = "app"
 
 [dependencies]
+jiff = "1"
 laravel-rust = { version = "0.2", features = ["database-sqlite"] }
 http = "1"
 saola-kit = { version = "0.4.8", features = ["page", "tokens", "database-sqlite"] }

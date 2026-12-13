@@ -19,7 +19,7 @@ async fn ensure_user(name: &str, email: &str, sample_todos: &[&str]) -> laravel:
 
     if todos::list(user.id).await?.is_empty() {
         for title in sample_todos {
-            todos::create(user.id, title).await?;
+            todos::create(user.id, title, "normal", "").await?;
         }
     }
 
