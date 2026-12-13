@@ -1461,9 +1461,9 @@ dependencies = [
 
 [[package]]
 name = "saola-native"
-version = "0.3.0"
+version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0cab776220919455e2089c4f694e5091efc60837609b2596f3abf126f3f7d764"
+checksum = "f0c61f0ffed88c28901452f8a8cdd538b85f28750f5cb0816cff3c147021c070"
 dependencies = [
  "android-keyring",
  "async-channel",

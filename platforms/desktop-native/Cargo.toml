@@ -5,6 +5,6 @@ edition = "2024"
 publish = false
 
 [dependencies]
-saolakit = { package = "saola-native", version = "0.3", default-features = false, features = ["desktop"] }
+saolakit = { package = "saola-native", version = "0.3.1", default-features = false, features = ["desktop"] }
 
 [workspace]
