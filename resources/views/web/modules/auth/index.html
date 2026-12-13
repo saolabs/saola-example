@@ -1,33 +1,38 @@
 {% set __auth__ = auth_user() %}{% set authMode = 'login' %}{% set authError = '' %}{% set authBusy = false %}{% extends (__system__ ~ 'app') %}{% block page %}<!--s:v:{{ __VIEW_ID__ }}-s-->        <main class="{{ __VIEW_ID__ }}-e1 screen">
-        <header class="{{ __VIEW_ID__ }}-e11 brand">
-            <p class="{{ __VIEW_ID__ }}-e111 logo" aria-hidden="true">✓</p>
-            <h1 class="{{ __VIEW_ID__ }}-e112 brand-title">Việc cần làm</h1>
-            <p class="{{ __VIEW_ID__ }}-e113 muted center">Ghi nhanh, làm gọn, đồng bộ trên mọi thiết bị.</p>
-        </header>
-
-        <section class="{{ __VIEW_ID__ }}-e12 card auth-card">
-            <div class="{{ __VIEW_ID__ }}-e121 segmented" role="tablist" aria-label="Tài khoản">
-                <button class="{{ __VIEW_ID__ }}-e1211 tab" type="button" role="tab"{% set __a = ('true' if (authMode == 'login') else 'false') %}{% if __a is not none and __a is not false %} aria-selected="{{ __a }}"{% endif %}>Đăng nhập</button>
-                <button class="{{ __VIEW_ID__ }}-e1212 tab" type="button" role="tab"{% set __a = ('true' if (authMode == 'register') else 'false') %}{% if __a is not none and __a is not false %} aria-selected="{{ __a }}"{% endif %}>Đăng ký</button>
+        <div class="{{ __VIEW_ID__ }}-e11 columns columns-center">
+            <div class="{{ __VIEW_ID__ }}-e111 side">
+                <header class="{{ __VIEW_ID__ }}-e1111 brand">
+                    <p class="{{ __VIEW_ID__ }}-e11111 logo" aria-hidden="true">✓</p>
+                    <h1 class="{{ __VIEW_ID__ }}-e11112 brand-title">Việc cần làm</h1>
+                    <p class="{{ __VIEW_ID__ }}-e11113 muted center">Ghi nhanh, làm gọn, đồng bộ trên mọi thiết bị.</p>
+                </header>
             </div>
-            <form class="{{ __VIEW_ID__ }}-e122 auth-form" id="auth-form">
-                <!--s:r:{{ __VIEW_ID__ }}-e122r1-s-->{% if (authMode == 'register') %}<div class="{{ __VIEW_ID__ }}-e122r1k11 field">
-                    <label class="{{ __VIEW_ID__ }}-e122r1k111 field-label" for="auth-name">Họ tên</label>
-                    <input class="{{ __VIEW_ID__ }}-e122r1k112 input" id="auth-name" name="name" type="text" autocomplete="name" placeholder="Ví dụ: Alice" required maxlength="100">
-                </div>
-{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e122r1-e-->                <div class="{{ __VIEW_ID__ }}-e1221 field">
-                    <label class="{{ __VIEW_ID__ }}-e12211 field-label" for="auth-email">Email</label>
-                    <input class="{{ __VIEW_ID__ }}-e12212 input" id="auth-email" name="email" type="email" autocomplete="email" placeholder="ban@example.test" required>
-                </div>
-                <div class="{{ __VIEW_ID__ }}-e1222 field">
-                    <label class="{{ __VIEW_ID__ }}-e12221 field-label" for="auth-password">Mật khẩu</label>
-                    <input class="{{ __VIEW_ID__ }}-e12222 input" id="auth-password" name="password" type="password"{% set __a = ('new-password' if (authMode == 'register') else 'current-password') %}{% if __a is not none and __a is not false %} autocomplete="{{ __a }}"{% endif %} placeholder="Tối thiểu 8 ký tự" required minlength="8">
-                </div>
-                <!--s:r:{{ __VIEW_ID__ }}-e122r2-s-->{% if truthy(authError) %}<p class="{{ __VIEW_ID__ }}-e122r2k11 alert" id="auth-error" role="alert"><!--s:o:{{ __VIEW_ID__ }}-e122r2k11o1-s-->{{ '' if (authError) is none else (authError) }}<!--s:o:{{ __VIEW_ID__ }}-e122r2k11o1-e--></p>
-{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e122r2-e-->                <button class="{{ __VIEW_ID__ }}-e1223 btn-primary" type="submit"{% if truthy(authBusy) %} disabled{% endif %}><!--s:o:{{ __VIEW_ID__ }}-e1223o1-s-->{{ '' if (('Tạo tài khoản' if (authMode == 'register') else 'Đăng nhập')) is none else (('Tạo tài khoản' if (authMode == 'register') else 'Đăng nhập')) }}<!--s:o:{{ __VIEW_ID__ }}-e1223o1-e--></button>
-            </form>
-        </section>
+            <div class="{{ __VIEW_ID__ }}-e112 main">
+                <section class="{{ __VIEW_ID__ }}-e1121 card auth-card">
+                    <div class="{{ __VIEW_ID__ }}-e11211 segmented" role="tablist" aria-label="Tài khoản">
+                        <button class="{{ __VIEW_ID__ }}-e112111 tab" type="button" role="tab"{% set __a = ('true' if (authMode == 'login') else 'false') %}{% if __a is not none and __a is not false %} aria-selected="{{ __a }}"{% endif %}>Đăng nhập</button>
+                        <button class="{{ __VIEW_ID__ }}-e112112 tab" type="button" role="tab"{% set __a = ('true' if (authMode == 'register') else 'false') %}{% if __a is not none and __a is not false %} aria-selected="{{ __a }}"{% endif %}>Đăng ký</button>
+                    </div>
+                    <form class="{{ __VIEW_ID__ }}-e11212 auth-form" id="auth-form">
+                        <!--s:r:{{ __VIEW_ID__ }}-e11212r1-s-->{% if (authMode == 'register') %}<div class="{{ __VIEW_ID__ }}-e11212r1k11 field">
+                            <label class="{{ __VIEW_ID__ }}-e11212r1k111 field-label" for="auth-name">Họ tên</label>
+                            <input class="{{ __VIEW_ID__ }}-e11212r1k112 input" id="auth-name" name="name" type="text" autocomplete="name" placeholder="Ví dụ: Alice" required maxlength="100">
+                        </div>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e11212r1-e-->                        <div class="{{ __VIEW_ID__ }}-e112121 field">
+                            <label class="{{ __VIEW_ID__ }}-e1121211 field-label" for="auth-email">Email</label>
+                            <input class="{{ __VIEW_ID__ }}-e1121212 input" id="auth-email" name="email" type="email" autocomplete="email" placeholder="ban@example.test" required>
+                        </div>
+                        <div class="{{ __VIEW_ID__ }}-e112122 field">
+                            <label class="{{ __VIEW_ID__ }}-e1121221 field-label" for="auth-password">Mật khẩu</label>
+                            <input class="{{ __VIEW_ID__ }}-e1121222 input" id="auth-password" name="password" type="password"{% set __a = ('new-password' if (authMode == 'register') else 'current-password') %}{% if __a is not none and __a is not false %} autocomplete="{{ __a }}"{% endif %} placeholder="Tối thiểu 8 ký tự" required minlength="8">
+                        </div>
+                        <!--s:r:{{ __VIEW_ID__ }}-e11212r2-s-->{% if truthy(authError) %}<p class="{{ __VIEW_ID__ }}-e11212r2k11 alert" id="auth-error" role="alert"><!--s:o:{{ __VIEW_ID__ }}-e11212r2k11o1-s-->{{ '' if (authError) is none else (authError) }}<!--s:o:{{ __VIEW_ID__ }}-e11212r2k11o1-e--></p>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e11212r2-e-->                        <button class="{{ __VIEW_ID__ }}-e112123 btn-primary" type="submit"{% if truthy(authBusy) %} disabled{% endif %}><!--s:o:{{ __VIEW_ID__ }}-e112123o1-s-->{{ '' if (('Tạo tài khoản' if (authMode == 'register') else 'Đăng nhập')) is none else (('Tạo tài khoản' if (authMode == 'register') else 'Đăng nhập')) }}<!--s:o:{{ __VIEW_ID__ }}-e112123o1-e--></button>
+                    </form>
+                </section>
 
-        <p class="{{ __VIEW_ID__ }}-e13 muted center">Tài khoản thử: alice@example.test hoặc bob@example.test, mật khẩu password.</p>
+                <p class="{{ __VIEW_ID__ }}-e1122 muted center">Tài khoản thử: alice@example.test hoặc bob@example.test, mật khẩu password.</p>
+            </div>
+        </div>
     </main>
     <!--s:v:{{ __VIEW_ID__ }}-e-->{% endblock %}{% block section__meta_title %}{{ 'Đăng nhập · Việc cần làm' }}{% endblock %}

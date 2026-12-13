@@ -7,89 +7,94 @@
             <button class="{{ __VIEW_ID__ }}-e1r1k112 btn-quiet" type="button"{% if truthy(authBusy) %} disabled{% endif %}>Đăng xuất</button>
         </header>
 {% endif %}<!--s:r:{{ __VIEW_ID__ }}-e1r1-e-->
-        <!--s:r:{{ __VIEW_ID__ }}-e1r2-s-->{% if truthy(__auth__) %}<section class="{{ __VIEW_ID__ }}-e1r2k11 hero">
-            <div class="{{ __VIEW_ID__ }}-e1r2k111 hero-row">
-                <p class="{{ __VIEW_ID__ }}-e1r2k1111 hero-number"><!--s:o:{{ __VIEW_ID__ }}-e1r2k1111o1-s-->{{ '' if (done) is none else (done) }}<!--s:o:{{ __VIEW_ID__ }}-e1r2k1111o1-e-->/<!--s:o:{{ __VIEW_ID__ }}-e1r2k1111o2-s-->{{ '' if (count) is none else (count) }}<!--s:o:{{ __VIEW_ID__ }}-e1r2k1111o2-e--></p>
-                <div class="{{ __VIEW_ID__ }}-e1r2k1112 grow">
-                    <!--s:r:{{ __VIEW_ID__ }}-e1r2k1112r1-s-->{% if (count == 0) %}<p class="{{ __VIEW_ID__ }}-e1r2k1112r1k11 hero-note">Thêm việc đầu tiên ở ô bên dưới.</p>
-                    {% elif (done == count) %}<p class="{{ __VIEW_ID__ }}-e1r2k1112r1k21 hero-note">Xong hết rồi, nghỉ tay thôi!</p>
-                    {% else %}<p class="{{ __VIEW_ID__ }}-e1r2k1112r1k31 hero-note">Còn <!--s:o:{{ __VIEW_ID__ }}-e1r2k1112r1k31o1-s-->{{ '' if ((count - done)) is none else ((count - done)) }}<!--s:o:{{ __VIEW_ID__ }}-e1r2k1112r1k31o1-e--> việc đang chờ bạn.</p>
-{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e1r2k1112r1-e-->                </div>
-            </div>
-            <div class="{{ __VIEW_ID__ }}-e1r2k112 track">
-                <!--s:r:{{ __VIEW_ID__ }}-e1r2k112l1-s-->{% for item in items %}{% set __l1 = item.id %}<div class="{{ __VIEW_ID__ }}-e1r2k112l11-{{ __l1 }} {{ '' if (('segment segment-done' if truthy(item.done) else 'segment')) is none else (('segment segment-done' if truthy(item.done) else 'segment')) }}"></div>
-{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-e1r2k112l1-e-->            </div>
-        </section>
-{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e1r2-e-->
-        <!--s:r:{{ __VIEW_ID__ }}-e1r3-s-->{% if truthy(__auth__) %}<form class="{{ __VIEW_ID__ }}-e1r3k11 card composer" id="todo-form">
-            <div class="{{ __VIEW_ID__ }}-e1r3k111 composer-row">
-                <input class="{{ __VIEW_ID__ }}-e1r3k1111 input grow" type="text" name="title" placeholder="Bạn cần làm gì?" aria-label="Việc mới" maxlength="255">
-                <button class="{{ __VIEW_ID__ }}-e1r3k1112 btn-primary" type="submit"{% if truthy(busy) %} disabled{% endif %}>Thêm</button>
-            </div>
-            <!--s:r:{{ __VIEW_ID__ }}-e1r3k11r1-s-->{% if truthy(title) %}<div class="{{ __VIEW_ID__ }}-e1r3k11r1k11 more">
-                <div class="{{ __VIEW_ID__ }}-e1r3k11r1k111 option-row">
-                    <p class="{{ __VIEW_ID__ }}-e1r3k11r1k1111 option-label">Ưu tiên</p>
-                    <div class="{{ __VIEW_ID__ }}-e1r3k11r1k1112 options">
-                        <button class="{{ __VIEW_ID__ }}-e1r3k11r1k11121 chip" type="button"{% set __a = ('true' if (priority == 'low') else 'false') %}{% if __a is not none and __a is not false %} aria-pressed="{{ __a }}"{% endif %}>Thấp</button>
-                        <button class="{{ __VIEW_ID__ }}-e1r3k11r1k11122 chip" type="button"{% set __a = ('true' if (priority == 'normal') else 'false') %}{% if __a is not none and __a is not false %} aria-pressed="{{ __a }}"{% endif %}>Thường</button>
-                        <button class="{{ __VIEW_ID__ }}-e1r3k11r1k11123 chip" type="button"{% set __a = ('true' if (priority == 'high') else 'false') %}{% if __a is not none and __a is not false %} aria-pressed="{{ __a }}"{% endif %}>Cao</button>
+        <div class="{{ __VIEW_ID__ }}-e11 columns">
+            <div class="{{ __VIEW_ID__ }}-e111 side">
+                <!--s:r:{{ __VIEW_ID__ }}-e111r1-s-->{% if truthy(__auth__) %}<section class="{{ __VIEW_ID__ }}-e111r1k11 hero">
+                    <div class="{{ __VIEW_ID__ }}-e111r1k111 hero-row">
+                        <p class="{{ __VIEW_ID__ }}-e111r1k1111 hero-number"><!--s:o:{{ __VIEW_ID__ }}-e111r1k1111o1-s-->{{ '' if (done) is none else (done) }}<!--s:o:{{ __VIEW_ID__ }}-e111r1k1111o1-e-->/<!--s:o:{{ __VIEW_ID__ }}-e111r1k1111o2-s-->{{ '' if (count) is none else (count) }}<!--s:o:{{ __VIEW_ID__ }}-e111r1k1111o2-e--></p>
+                        <div class="{{ __VIEW_ID__ }}-e111r1k1112 grow">
+                            <!--s:r:{{ __VIEW_ID__ }}-e111r1k1112r1-s-->{% if (count == 0) %}<p class="{{ __VIEW_ID__ }}-e111r1k1112r1k11 hero-note">Thêm việc đầu tiên ở ô bên dưới.</p>
+                            {% elif (done == count) %}<p class="{{ __VIEW_ID__ }}-e111r1k1112r1k21 hero-note">Xong hết rồi, nghỉ tay thôi!</p>
+                            {% else %}<p class="{{ __VIEW_ID__ }}-e111r1k1112r1k31 hero-note">Còn <!--s:o:{{ __VIEW_ID__ }}-e111r1k1112r1k31o1-s-->{{ '' if ((count - done)) is none else ((count - done)) }}<!--s:o:{{ __VIEW_ID__ }}-e111r1k1112r1k31o1-e--> việc đang chờ bạn.</p>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e111r1k1112r1-e-->                        </div>
                     </div>
-                </div>
-                <div class="{{ __VIEW_ID__ }}-e1r3k11r1k112 option-row">
-                    <p class="{{ __VIEW_ID__ }}-e1r3k11r1k1121 option-label">Hạn</p>
-                    <div class="{{ __VIEW_ID__ }}-e1r3k11r1k1122 options">
-                        <button class="{{ __VIEW_ID__ }}-e1r3k11r1k11221 chip" type="button"{% set __a = ('true' if (due == '') else 'false') %}{% if __a is not none and __a is not false %} aria-pressed="{{ __a }}"{% endif %}>Không</button>
-                        <button class="{{ __VIEW_ID__ }}-e1r3k11r1k11222 chip" type="button"{% set __a = ('true' if (due == 'today') else 'false') %}{% if __a is not none and __a is not false %} aria-pressed="{{ __a }}"{% endif %}>Hôm nay</button>
-                        <button class="{{ __VIEW_ID__ }}-e1r3k11r1k11223 chip" type="button"{% set __a = ('true' if (due == 'tomorrow') else 'false') %}{% if __a is not none and __a is not false %} aria-pressed="{{ __a }}"{% endif %}>Ngày mai</button>
+                    <div class="{{ __VIEW_ID__ }}-e111r1k112 track">
+                        <!--s:r:{{ __VIEW_ID__ }}-e111r1k112l1-s-->{% for item in items %}{% set __l1 = item.id %}<div class="{{ __VIEW_ID__ }}-e111r1k112l11-{{ __l1 }} {{ '' if (('segment segment-done' if truthy(item.done) else 'segment')) is none else (('segment segment-done' if truthy(item.done) else 'segment')) }}"></div>
+{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-e111r1k112l1-e-->                    </div>
+                </section>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e111r1-e-->
+                <!--s:r:{{ __VIEW_ID__ }}-e111r2-s-->{% if truthy(__auth__) %}<form class="{{ __VIEW_ID__ }}-e111r2k11 card composer" id="todo-form">
+                    <div class="{{ __VIEW_ID__ }}-e111r2k111 composer-row">
+                        <input class="{{ __VIEW_ID__ }}-e111r2k1111 input grow" type="text" name="title" placeholder="Bạn cần làm gì?" aria-label="Việc mới" maxlength="255">
+                        <button class="{{ __VIEW_ID__ }}-e111r2k1112 btn-primary" type="submit"{% if truthy(busy) %} disabled{% endif %}>Thêm</button>
                     </div>
+                    <!--s:r:{{ __VIEW_ID__ }}-e111r2k11r1-s-->{% if truthy(title) %}<div class="{{ __VIEW_ID__ }}-e111r2k11r1k11 more">
+                        <div class="{{ __VIEW_ID__ }}-e111r2k11r1k111 option-row">
+                            <p class="{{ __VIEW_ID__ }}-e111r2k11r1k1111 option-label">Ưu tiên</p>
+                            <div class="{{ __VIEW_ID__ }}-e111r2k11r1k1112 options">
+                                <button class="{{ __VIEW_ID__ }}-e111r2k11r1k11121 chip" type="button"{% set __a = ('true' if (priority == 'low') else 'false') %}{% if __a is not none and __a is not false %} aria-pressed="{{ __a }}"{% endif %}>Thấp</button>
+                                <button class="{{ __VIEW_ID__ }}-e111r2k11r1k11122 chip" type="button"{% set __a = ('true' if (priority == 'normal') else 'false') %}{% if __a is not none and __a is not false %} aria-pressed="{{ __a }}"{% endif %}>Thường</button>
+                                <button class="{{ __VIEW_ID__ }}-e111r2k11r1k11123 chip" type="button"{% set __a = ('true' if (priority == 'high') else 'false') %}{% if __a is not none and __a is not false %} aria-pressed="{{ __a }}"{% endif %}>Cao</button>
+                            </div>
+                        </div>
+                        <div class="{{ __VIEW_ID__ }}-e111r2k11r1k112 option-row">
+                            <p class="{{ __VIEW_ID__ }}-e111r2k11r1k1121 option-label">Hạn</p>
+                            <div class="{{ __VIEW_ID__ }}-e111r2k11r1k1122 options">
+                                <button class="{{ __VIEW_ID__ }}-e111r2k11r1k11221 chip" type="button"{% set __a = ('true' if (due == '') else 'false') %}{% if __a is not none and __a is not false %} aria-pressed="{{ __a }}"{% endif %}>Không</button>
+                                <button class="{{ __VIEW_ID__ }}-e111r2k11r1k11222 chip" type="button"{% set __a = ('true' if (due == 'today') else 'false') %}{% if __a is not none and __a is not false %} aria-pressed="{{ __a }}"{% endif %}>Hôm nay</button>
+                                <button class="{{ __VIEW_ID__ }}-e111r2k11r1k11223 chip" type="button"{% set __a = ('true' if (due == 'tomorrow') else 'false') %}{% if __a is not none and __a is not false %} aria-pressed="{{ __a }}"{% endif %}>Ngày mai</button>
+                            </div>
+                        </div>
+                    </div>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e111r2k11r1-e-->                </form>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e111r2-e-->
+                <!--s:r:{{ __VIEW_ID__ }}-e111r3-s-->{% if truthy(error) %}<p class="{{ __VIEW_ID__ }}-e111r3k11 alert"><!--s:o:{{ __VIEW_ID__ }}-e111r3k11o1-s-->{{ '' if (error) is none else (error) }}<!--s:o:{{ __VIEW_ID__ }}-e111r3k11o1-e--></p>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e111r3-e-->            </div>
+            <div class="{{ __VIEW_ID__ }}-e112 main">
+                <!--s:r:{{ __VIEW_ID__ }}-e112r1-s-->{% if (truthy(__auth__) and (count > 0)) %}<nav class="{{ __VIEW_ID__ }}-e112r1k11 segmented">
+                    <button class="{{ __VIEW_ID__ }}-e112r1k111 tab" type="button"{% set __a = ('true' if (filter == 'all') else 'false') %}{% if __a is not none and __a is not false %} aria-selected="{{ __a }}"{% endif %}>Tất cả <!--s:o:{{ __VIEW_ID__ }}-e112r1k111o1-s-->{{ '' if (count) is none else (count) }}<!--s:o:{{ __VIEW_ID__ }}-e112r1k111o1-e--></button>
+                    <button class="{{ __VIEW_ID__ }}-e112r1k112 tab" type="button"{% set __a = ('true' if (filter == 'open') else 'false') %}{% if __a is not none and __a is not false %} aria-selected="{{ __a }}"{% endif %}>Đang làm <!--s:o:{{ __VIEW_ID__ }}-e112r1k112o1-s-->{{ '' if ((count - done)) is none else ((count - done)) }}<!--s:o:{{ __VIEW_ID__ }}-e112r1k112o1-e--></button>
+                    <button class="{{ __VIEW_ID__ }}-e112r1k113 tab" type="button"{% set __a = ('true' if (filter == 'done') else 'false') %}{% if __a is not none and __a is not false %} aria-selected="{{ __a }}"{% endif %}>Đã xong <!--s:o:{{ __VIEW_ID__ }}-e112r1k113o1-s-->{{ '' if (done) is none else (done) }}<!--s:o:{{ __VIEW_ID__ }}-e112r1k113o1-e--></button>
+                </nav>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e112r1-e-->
+                <!--s:r:{{ __VIEW_ID__ }}-e112r2-s-->{% if (truthy(__auth__) and (count > 4)) %}<input class="{{ __VIEW_ID__ }}-e112r2k11 input search" type="text" placeholder="Tìm trong danh sách…" aria-label="Tìm việc">
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e112r2-e-->
+                <!--s:r:{{ __VIEW_ID__ }}-e112r3-s-->{% if (truthy(__auth__) and (count == 0)) %}<div class="{{ __VIEW_ID__ }}-e112r3k11 empty">
+                    <p class="{{ __VIEW_ID__ }}-e112r3k111 empty-mark">✓</p>
+                    <p class="{{ __VIEW_ID__ }}-e112r3k112 empty-title">Danh sách đang trống</p>
+                    <p class="{{ __VIEW_ID__ }}-e112r3k113 muted">Ghi một việc nhỏ để bắt đầu ngày mới.</p>
                 </div>
-            </div>
-{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e1r3k11r1-e-->        </form>
-{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e1r3-e-->
-        <!--s:r:{{ __VIEW_ID__ }}-e1r4-s-->{% if truthy(error) %}<p class="{{ __VIEW_ID__ }}-e1r4k11 alert"><!--s:o:{{ __VIEW_ID__ }}-e1r4k11o1-s-->{{ '' if (error) is none else (error) }}<!--s:o:{{ __VIEW_ID__ }}-e1r4k11o1-e--></p>
-{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e1r4-e-->
-        <!--s:r:{{ __VIEW_ID__ }}-e1r5-s-->{% if (truthy(__auth__) and (count > 0)) %}<nav class="{{ __VIEW_ID__ }}-e1r5k11 segmented">
-            <button class="{{ __VIEW_ID__ }}-e1r5k111 tab" type="button"{% set __a = ('true' if (filter == 'all') else 'false') %}{% if __a is not none and __a is not false %} aria-selected="{{ __a }}"{% endif %}>Tất cả <!--s:o:{{ __VIEW_ID__ }}-e1r5k111o1-s-->{{ '' if (count) is none else (count) }}<!--s:o:{{ __VIEW_ID__ }}-e1r5k111o1-e--></button>
-            <button class="{{ __VIEW_ID__ }}-e1r5k112 tab" type="button"{% set __a = ('true' if (filter == 'open') else 'false') %}{% if __a is not none and __a is not false %} aria-selected="{{ __a }}"{% endif %}>Đang làm <!--s:o:{{ __VIEW_ID__ }}-e1r5k112o1-s-->{{ '' if ((count - done)) is none else ((count - done)) }}<!--s:o:{{ __VIEW_ID__ }}-e1r5k112o1-e--></button>
-            <button class="{{ __VIEW_ID__ }}-e1r5k113 tab" type="button"{% set __a = ('true' if (filter == 'done') else 'false') %}{% if __a is not none and __a is not false %} aria-selected="{{ __a }}"{% endif %}>Đã xong <!--s:o:{{ __VIEW_ID__ }}-e1r5k113o1-s-->{{ '' if (done) is none else (done) }}<!--s:o:{{ __VIEW_ID__ }}-e1r5k113o1-e--></button>
-        </nav>
-{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e1r5-e-->
-        <!--s:r:{{ __VIEW_ID__ }}-e1r6-s-->{% if (truthy(__auth__) and (count > 4)) %}<input class="{{ __VIEW_ID__ }}-e1r6k11 input search" type="text" placeholder="Tìm trong danh sách…" aria-label="Tìm việc">
-{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e1r6-e-->
-        <!--s:r:{{ __VIEW_ID__ }}-e1r7-s-->{% if (truthy(__auth__) and (count == 0)) %}<div class="{{ __VIEW_ID__ }}-e1r7k11 empty">
-            <p class="{{ __VIEW_ID__ }}-e1r7k111 empty-mark">✓</p>
-            <p class="{{ __VIEW_ID__ }}-e1r7k112 empty-title">Danh sách đang trống</p>
-            <p class="{{ __VIEW_ID__ }}-e1r7k113 muted">Ghi một việc nhỏ để bắt đầu ngày mới.</p>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e112r3-e-->                <!--s:r:{{ __VIEW_ID__ }}-e112r4-s-->{% if (count > 0) %}<ul class="{{ __VIEW_ID__ }}-e112r4k11 card list">
+                    <!--s:r:{{ __VIEW_ID__ }}-e112r4k11l1-s-->{% for item in items %}{% set __l1 = item.id %}<li class="{{ __VIEW_ID__ }}-e112r4k11l11-{{ __l1 }} {{ '' if (('item' if ((((filter == 'all') or (truthy((item.done if (filter == 'done') else (not item.done)))))) and (index_of((item.title | lower), ((query | trim) | lower)) >= 0)) else 'item item-hidden')) is none else (('item' if ((((filter == 'all') or (truthy((item.done if (filter == 'done') else (not item.done)))))) and (index_of((item.title | lower), ((query | trim) | lower)) >= 0)) else 'item item-hidden')) }}">
+                        <!--s:r:{{ __VIEW_ID__ }}-e112r4k11l11r1-{{ __l1 }}-s-->{% if (editing == item.id) %}<form class="{{ __VIEW_ID__ }}-e112r4k11l11r1k11-{{ __l1 }} edit">
+                            <input class="{{ __VIEW_ID__ }}-e112r4k11l11r1k111-{{ __l1 }} input grow" type="text" name="draft" aria-label="Tên công việc" maxlength="255">
+                            <button class="{{ __VIEW_ID__ }}-e112r4k11l11r1k112-{{ __l1 }} btn-primary" type="submit"{% if truthy(busy) %} disabled{% endif %}>Lưu</button>
+                            <button class="{{ __VIEW_ID__ }}-e112r4k11l11r1k113-{{ __l1 }} btn-quiet" type="button">Hủy</button>
+                        </form>
+                        {% else %}<div class="{{ __VIEW_ID__ }}-e112r4k11l11r1k21-{{ __l1 }} row">
+                            <button class="{{ __VIEW_ID__ }}-e112r4k11l11r1k211-{{ __l1 }} check" type="button" aria-label="Đánh dấu xong"{% set __a = ('true' if truthy(item.done) else 'false') %}{% if __a is not none and __a is not false %} aria-pressed="{{ __a }}"{% endif %}{% if truthy(busy) %} disabled{% endif %}>
+                                <span class="{{ __VIEW_ID__ }}-e112r4k11l11r1k2111-{{ __l1 }} dot {{ 'dot-on' if truthy(item.done) else '' }}">✓</span>
+                            </button>
+                            <div class="{{ __VIEW_ID__ }}-e112r4k11l11r1k212-{{ __l1 }} body">
+                                <button class="{{ __VIEW_ID__ }}-e112r4k11l11r1k2121-{{ __l1 }} item-toggle item-title {{ 'item-done' if truthy(item.done) else '' }}" type="button"{% if truthy(busy) %} disabled{% endif %}><!--s:o:{{ __VIEW_ID__ }}-e112r4k11l11r1k2121o1-{{ __l1 }}-s-->{{ '' if (item.title) is none else (item.title) }}<!--s:o:{{ __VIEW_ID__ }}-e112r4k11l11r1k2121o1-{{ __l1 }}-e--></button>
+                                <!--s:r:{{ __VIEW_ID__ }}-e112r4k11l11r1k212r1-{{ __l1 }}-s-->{% if ((item.priority != 'normal') or truthy(item.due_label)) %}<div class="{{ __VIEW_ID__ }}-e112r4k11l11r1k212r1k11-{{ __l1 }} meta">
+                                    <!--s:r:{{ __VIEW_ID__ }}-e112r4k11l11r1k212r1k11r1-{{ __l1 }}-s-->{% if (item.priority == 'high') %}<p class="{{ __VIEW_ID__ }}-e112r4k11l11r1k212r1k11r1k11-{{ __l1 }} badge badge-high">Ưu tiên cao</p>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e112r4k11l11r1k212r1k11r1-{{ __l1 }}-e-->                                    <!--s:r:{{ __VIEW_ID__ }}-e112r4k11l11r1k212r1k11r2-{{ __l1 }}-s-->{% if (item.priority == 'low') %}<p class="{{ __VIEW_ID__ }}-e112r4k11l11r1k212r1k11r2k11-{{ __l1 }} badge badge-low">Ưu tiên thấp</p>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e112r4k11l11r1k212r1k11r2-{{ __l1 }}-e-->                                    <!--s:r:{{ __VIEW_ID__ }}-e112r4k11l11r1k212r1k11r3-{{ __l1 }}-s-->{% if truthy(item.due_label) %}<p class="{{ __VIEW_ID__ }}-e112r4k11l11r1k212r1k11r3k11-{{ __l1 }} badge badge-due {{ 'badge-late' if truthy(item.overdue) else '' }}"><!--s:o:{{ __VIEW_ID__ }}-e112r4k11l11r1k212r1k11r3k11o1-{{ __l1 }}-s-->{{ '' if (item.due_label) is none else (item.due_label) }}<!--s:o:{{ __VIEW_ID__ }}-e112r4k11l11r1k212r1k11r3k11o1-{{ __l1 }}-e--></p>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e112r4k11l11r1k212r1k11r3-{{ __l1 }}-e-->                                </div>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e112r4k11l11r1k212r1-{{ __l1 }}-e-->                            </div>
+                            <button class="{{ __VIEW_ID__ }}-e112r4k11l11r1k213-{{ __l1 }} link" type="button"{% if truthy(busy) %} disabled{% endif %}>Sửa</button>
+                            <button class="{{ __VIEW_ID__ }}-e112r4k11l11r1k214-{{ __l1 }} link link-danger" type="button"{% if truthy(busy) %} disabled{% endif %}>Xóa</button>
+                        </div>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e112r4k11l11r1-{{ __l1 }}-e-->                    </li>
+{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-e112r4k11l1-e-->                    <li class="{{ __VIEW_ID__ }}-e112r4k111 empty no-match">
+                        <p class="{{ __VIEW_ID__ }}-e112r4k1111 empty-title">Không có việc nào khớp</p>
+                        <p class="{{ __VIEW_ID__ }}-e112r4k1112 muted">Đổi bộ lọc hoặc từ khóa tìm kiếm.</p>
+                    </li>
+                </ul>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e112r4-e-->
+                <!--s:r:{{ __VIEW_ID__ }}-e112r5-s-->{% if (done > 0) %}<button class="{{ __VIEW_ID__ }}-e112r5k11 btn-quiet" type="button"{% if truthy(busy) %} disabled{% endif %}>Dọn <!--s:o:{{ __VIEW_ID__ }}-e112r5k11o1-s-->{{ '' if (done) is none else (done) }}<!--s:o:{{ __VIEW_ID__ }}-e112r5k11o1-e--> việc đã xong</button>
+{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e112r5-e-->            </div>
         </div>
-{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e1r7-e-->        <!--s:r:{{ __VIEW_ID__ }}-e1r8-s-->{% if (count > 0) %}<ul class="{{ __VIEW_ID__ }}-e1r8k11 card list">
-            <!--s:r:{{ __VIEW_ID__ }}-e1r8k11l1-s-->{% for item in items %}{% set __l1 = item.id %}<li class="{{ __VIEW_ID__ }}-e1r8k11l11-{{ __l1 }} {{ '' if (('item' if ((((filter == 'all') or (truthy((item.done if (filter == 'done') else (not item.done)))))) and (index_of((item.title | lower), ((query | trim) | lower)) >= 0)) else 'item item-hidden')) is none else (('item' if ((((filter == 'all') or (truthy((item.done if (filter == 'done') else (not item.done)))))) and (index_of((item.title | lower), ((query | trim) | lower)) >= 0)) else 'item item-hidden')) }}">
-                <!--s:r:{{ __VIEW_ID__ }}-e1r8k11l11r1-{{ __l1 }}-s-->{% if (editing == item.id) %}<form class="{{ __VIEW_ID__ }}-e1r8k11l11r1k11-{{ __l1 }} edit">
-                    <input class="{{ __VIEW_ID__ }}-e1r8k11l11r1k111-{{ __l1 }} input grow" type="text" name="draft" aria-label="Tên công việc" maxlength="255">
-                    <button class="{{ __VIEW_ID__ }}-e1r8k11l11r1k112-{{ __l1 }} btn-primary" type="submit"{% if truthy(busy) %} disabled{% endif %}>Lưu</button>
-                    <button class="{{ __VIEW_ID__ }}-e1r8k11l11r1k113-{{ __l1 }} btn-quiet" type="button">Hủy</button>
-                </form>
-                {% else %}<div class="{{ __VIEW_ID__ }}-e1r8k11l11r1k21-{{ __l1 }} row">
-                    <button class="{{ __VIEW_ID__ }}-e1r8k11l11r1k211-{{ __l1 }} check" type="button" aria-label="Đánh dấu xong"{% set __a = ('true' if truthy(item.done) else 'false') %}{% if __a is not none and __a is not false %} aria-pressed="{{ __a }}"{% endif %}{% if truthy(busy) %} disabled{% endif %}>
-                        <span class="{{ __VIEW_ID__ }}-e1r8k11l11r1k2111-{{ __l1 }} dot {{ 'dot-on' if truthy(item.done) else '' }}">✓</span>
-                    </button>
-                    <div class="{{ __VIEW_ID__ }}-e1r8k11l11r1k212-{{ __l1 }} body">
-                        <p class="{{ __VIEW_ID__ }}-e1r8k11l11r1k2121-{{ __l1 }} item-title {{ 'item-done' if truthy(item.done) else '' }}"><!--s:o:{{ __VIEW_ID__ }}-e1r8k11l11r1k2121o1-{{ __l1 }}-s-->{{ '' if (item.title) is none else (item.title) }}<!--s:o:{{ __VIEW_ID__ }}-e1r8k11l11r1k2121o1-{{ __l1 }}-e--></p>
-                        <!--s:r:{{ __VIEW_ID__ }}-e1r8k11l11r1k212r1-{{ __l1 }}-s-->{% if ((item.priority != 'normal') or truthy(item.due_label)) %}<div class="{{ __VIEW_ID__ }}-e1r8k11l11r1k212r1k11-{{ __l1 }} meta">
-                            <!--s:r:{{ __VIEW_ID__ }}-e1r8k11l11r1k212r1k11r1-{{ __l1 }}-s-->{% if (item.priority == 'high') %}<p class="{{ __VIEW_ID__ }}-e1r8k11l11r1k212r1k11r1k11-{{ __l1 }} badge badge-high">Ưu tiên cao</p>
-{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e1r8k11l11r1k212r1k11r1-{{ __l1 }}-e-->                            <!--s:r:{{ __VIEW_ID__ }}-e1r8k11l11r1k212r1k11r2-{{ __l1 }}-s-->{% if (item.priority == 'low') %}<p class="{{ __VIEW_ID__ }}-e1r8k11l11r1k212r1k11r2k11-{{ __l1 }} badge badge-low">Ưu tiên thấp</p>
-{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e1r8k11l11r1k212r1k11r2-{{ __l1 }}-e-->                            <!--s:r:{{ __VIEW_ID__ }}-e1r8k11l11r1k212r1k11r3-{{ __l1 }}-s-->{% if truthy(item.due_label) %}<p class="{{ __VIEW_ID__ }}-e1r8k11l11r1k212r1k11r3k11-{{ __l1 }} badge badge-due {{ 'badge-late' if truthy(item.overdue) else '' }}"><!--s:o:{{ __VIEW_ID__ }}-e1r8k11l11r1k212r1k11r3k11o1-{{ __l1 }}-s-->{{ '' if (item.due_label) is none else (item.due_label) }}<!--s:o:{{ __VIEW_ID__ }}-e1r8k11l11r1k212r1k11r3k11o1-{{ __l1 }}-e--></p>
-{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e1r8k11l11r1k212r1k11r3-{{ __l1 }}-e-->                        </div>
-{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e1r8k11l11r1k212r1-{{ __l1 }}-e-->                    </div>
-                    <button class="{{ __VIEW_ID__ }}-e1r8k11l11r1k213-{{ __l1 }} link" type="button"{% if truthy(busy) %} disabled{% endif %}>Sửa</button>
-                    <button class="{{ __VIEW_ID__ }}-e1r8k11l11r1k214-{{ __l1 }} link link-danger" type="button"{% if truthy(busy) %} disabled{% endif %}>Xóa</button>
-                </div>
-{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e1r8k11l11r1-{{ __l1 }}-e-->            </li>
-{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-e1r8k11l1-e-->            <li class="{{ __VIEW_ID__ }}-e1r8k111 empty no-match">
-                <p class="{{ __VIEW_ID__ }}-e1r8k1111 empty-title">Không có việc nào khớp</p>
-                <p class="{{ __VIEW_ID__ }}-e1r8k1112 muted">Đổi bộ lọc hoặc từ khóa tìm kiếm.</p>
-            </li>
-        </ul>
-{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e1r8-e-->
-        <!--s:r:{{ __VIEW_ID__ }}-e1r9-s-->{% if (done > 0) %}<button class="{{ __VIEW_ID__ }}-e1r9k11 btn-quiet" type="button"{% if truthy(busy) %} disabled{% endif %}>Dọn <!--s:o:{{ __VIEW_ID__ }}-e1r9k11o1-s-->{{ '' if (done) is none else (done) }}<!--s:o:{{ __VIEW_ID__ }}-e1r9k11o1-e--> việc đã xong</button>
-{% endif %}<!--s:r:{{ __VIEW_ID__ }}-e1r9-e-->    </main>
+    </main>
     <!--s:v:{{ __VIEW_ID__ }}-e-->{% endblock %}{% block section__meta_title %}{{ 'Việc cần làm' }}{% endblock %}

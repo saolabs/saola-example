@@ -147,7 +147,7 @@
         },
         "macos": {
           "context": "mobile",
-          "engine": "native"
+          "engine": "swiftui"
         },
         "mobile": false,
         "ios": {

@@ -1,0 +1,158 @@
+<script setup lang="ts">
+    @state(info: string = '')
+    @state(area: string = '')
+    @state(note: string = '')
+    @state(failed: boolean = false)
+    @state(files: any[] = [])
+    @state(fileName: string = 'ghi-chu.txt')
+    @state(fileText: string = 'Xin chào từ Saola')
+    @state(clip: string = 'Saola')
+    @state(address: string = 'https://saolajs.com')
+    @computed(documents: any[] = files.filter(f => !f.audio && !f.image))
+    function report(where: string, result: any, done: string) {
+        setArea(where);
+        setFailed(!result.ok);
+        setNote(result.ok ? done : String(result.error));
+    }
+
+    async function refresh() {
+        const res = await App.Native.listFiles();
+        if (res.ok) {
+            setFiles(res.files);
+        }
+    }
+
+    async function mounted() {
+        const device = await App.Native.info();
+        setInfo(device.ok ? device.platform + ' ' + device.version + ' · ' + device.model : String(device.error));
+        await refresh();
+    }
+
+    async function save() {
+        const name = fileName.trim();
+        const res = await App.Native.writeFile(name, fileText);
+        report('file', res, 'Đã ghi ' + name);
+        await refresh();
+    }
+
+    async function importFile() {
+        const res = await App.Native.pickFile();
+        report('file', res, 'Đã nhập ' + res.name);
+        await refresh();
+    }
+
+    async function open(name: string) {
+        const res = await App.Native.readFile(name);
+        if (res.ok) {
+            setFileName(name);
+            setFileText(String(res.text));
+        }
+        report('file', res, 'Đã đọc ' + name);
+    }
+
+    async function removeDocument(name: string) {
+        const res = await App.Native.deleteFile(name);
+        report('file', res, 'Đã xóa ' + name);
+        await refresh();
+    }
+
+    async function copy() {
+        const res = await App.Native.copy(clip);
+        report('clip', res, 'Đã sao chép.');
+    }
+
+    async function paste() {
+        const res = await App.Native.paste();
+        if (res.ok) {
+            setClip(String(res.text));
+        }
+        report('clip', res, 'Đã dán vào ô trên.');
+    }
+
+    async function share() {
+        const res = await App.Native.share(clip);
+        report('clip', res, 'Đã mở bảng chia sẻ.');
+    }
+
+    async function openLink() {
+        const res = await App.Native.openUrl(address.trim());
+        report('link', res, 'Đã mở liên kết.');
+    }
+
+    async function pickContact() {
+        const res = await App.Native.pickContact();
+        report('contact', res, res.name + ' · ' + res.phone);
+    }
+
+    function goTodos() { App.Router.replace('mobile.todos'); }
+    function goSystem() { App.Router.replace('mobile.device'); }
+    function goMedia() { App.Router.replace('mobile.device.media'); }
+    function goData() { App.Router.replace('mobile.device.data'); }
+</script>
+<template>
+    <main class="screen">
+        <header class="topbar">
+            <div class="topbar-meta">
+                <h1 class="hello">Thiết bị</h1>
+                <p class="muted">{{ info }}</p>
+            </div>
+            <button type="button" class="btn-quiet" @click(goTodos())>Công việc</button>
+        </header>
+
+        <nav class="segmented">
+            <button type="button" class="tab" aria-selected="false" @click(goSystem())>Máy</button>
+            <button type="button" class="tab" aria-selected="false" @click(goMedia())>Media</button>
+            <button type="button" class="tab" aria-selected="true" @click(goData())>Dữ liệu</button>
+        </nav>
+
+        <div class="columns">
+            <div class="main">
+                <section class="card panel">
+                    <h2 class="panel-title">Tệp</h2>
+                    <input type="text" class="input" aria-label="Tên tệp" placeholder="Tên tệp" @bind(fileName) />
+                    <input type="text" class="input" aria-label="Nội dung" placeholder="Nội dung" @bind(fileText) />
+                    <div class="actions">
+                        <button type="button" class="btn-primary grow" @click(save())>Ghi tệp</button>
+                        <button type="button" class="btn-quiet grow" @click(importFile())>Nhập từ máy</button>
+                    </div>
+                    <p class="note" @class({ 'note-fail': failed }) #if="area == 'file'">{{ note }}</p>
+                    <ul class="files" #if="documents.length > 0">
+                        <li class="file" #foreach="documents as file" #key="file.name">
+                            <div class="body">
+                                <p class="file-name">{{ file.name }}</p>
+                                <p class="muted">{{ file.size }} byte</p>
+                            </div>
+                            <button type="button" class="link" @click(open(file.name))>Đọc</button>
+                            <button type="button" class="link link-danger" @click(removeDocument(file.name))>Xóa</button>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+            <div class="main">
+                <section class="card panel">
+                    <h2 class="panel-title">Bộ nhớ tạm và chia sẻ</h2>
+                    <input type="text" class="input" aria-label="Chữ để sao chép hoặc chia sẻ" @bind(clip) />
+                    <div class="actions">
+                        <button type="button" class="btn-quiet grow" @click(copy())>Sao chép</button>
+                        <button type="button" class="btn-quiet grow" @click(paste())>Dán</button>
+                    </div>
+                    <button type="button" class="btn-quiet wide" @click(share())>Chia sẻ</button>
+                    <p class="note" @class({ 'note-fail': failed }) #if="area == 'clip'">{{ note }}</p>
+                </section>
+
+                <section class="card panel">
+                    <h2 class="panel-title">Liên kết</h2>
+                    <input type="text" class="input" aria-label="Địa chỉ cần mở" @bind(address) />
+                    <button type="button" class="btn-quiet wide" @click(openLink())>Mở bằng ứng dụng của máy</button>
+                    <p class="note" @class({ 'note-fail': failed }) #if="area == 'link'">{{ note }}</p>
+                </section>
+
+                <section class="card panel">
+                    <h2 class="panel-title">Danh bạ</h2>
+                    <button type="button" class="btn-quiet wide" @click(pickContact())>Chọn một liên hệ</button>
+                    <p class="note" @class({ 'note-fail': failed }) #if="area == 'contact'">{{ note }}</p>
+                </section>
+            </div>
+        </div>
+    </main>
+</template>

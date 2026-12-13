@@ -3,31 +3,17 @@
     @state(area: string = '')
     @state(note: string = '')
     @state(failed: boolean = false)
-    @state(recording: boolean = false)
-    @state(files: any[] = [])
-    @state(fileName: string = 'ghi-chu.txt')
-    @state(fileText: string = 'Xin chào từ Saola')
-    @state(clip: string = 'Saola')
-    @computed(recordings: any[] = files.filter(f => f.audio))
-    @computed(documents: any[] = files.filter(f => !f.audio))
-
+    @state(torchOn: boolean = false)
+    @state(awake: boolean = false)
     function report(where: string, result: any, done: string) {
         setArea(where);
         setFailed(!result.ok);
         setNote(result.ok ? done : String(result.error));
     }
 
-    async function refresh() {
-        const res = await App.Native.listFiles();
-        if (res.ok) {
-            setFiles(res.files);
-        }
-    }
-
     async function mounted() {
-        const res = await App.Native.info();
-        setInfo(res.ok ? res.platform + ' ' + res.version + ' · ' + res.model : String(res.error));
-        await refresh();
+        const device = await App.Native.info();
+        setInfo(device.ok ? device.platform + ' ' + device.version + ' · ' + device.model : String(device.error));
     }
 
     async function notifyNow() {
@@ -40,80 +26,54 @@
         report('notify', res, 'Đã hẹn, chờ 5 giây.');
     }
 
-    async function startRecording() {
-        const res = await App.Native.startRecording();
-        if (res.ok) {
-            setRecording(true);
-        }
-        report('audio', res, 'Đang ghi âm…');
+    async function readStatus() {
+        const res = await App.Native.status();
+        report('status', res, 'Mạng: ' + res.network + ' · Pin: ' + (res.battery < 0 ? 'không rõ' : res.battery + '%') + (res.charging ? ' · đang sạc' : ''));
     }
 
-    async function stopRecording() {
-        const res = await App.Native.stopRecording();
-        setRecording(false);
-        report('audio', res, 'Đã lưu bản ghi.');
-        await refresh();
+    async function locate() {
+        report('location', { ok: true, error: '' }, 'Đang tìm vị trí…');
+        const res = await App.Native.location();
+        report('location', res, res.latitude + ', ' + res.longitude + ' (±' + res.accuracy + ' m)');
     }
 
-    async function play(name: string) {
-        const res = await App.Native.playAudio(name);
-        report('audio', res, 'Đang phát ' + name);
+    async function authenticate() {
+        const res = await App.Native.authenticate('Xác nhận để thử tính năng.');
+        report('auth', res, 'Đã xác thực đúng người.');
     }
 
-    async function removeRecording(name: string) {
-        const res = await App.Native.deleteFile(name);
-        report('audio', res, 'Đã xóa ' + name);
-        await refresh();
-    }
-
-    async function save() {
-        const name = fileName.trim();
-        const res = await App.Native.writeFile(name, fileText);
-        report('file', res, 'Đã ghi ' + name);
-        await refresh();
-    }
-
-    async function open(name: string) {
-        const res = await App.Native.readFile(name);
-        if (res.ok) {
-            setFileName(name);
-            setFileText(String(res.text));
-        }
-        report('file', res, 'Đã đọc ' + name);
-    }
-
-    async function removeDocument(name: string) {
-        const res = await App.Native.deleteFile(name);
-        report('file', res, 'Đã xóa ' + name);
-        await refresh();
-    }
-
-    async function copy() {
-        const res = await App.Native.copy(clip);
-        report('system', res, 'Đã sao chép.');
-    }
-
-    async function paste() {
-        const res = await App.Native.paste();
-        if (res.ok) {
-            setClip(String(res.text));
-        }
-        report('system', res, 'Đã dán vào ô trên.');
-    }
-
-    async function share() {
-        const res = await App.Native.share(clip);
-        report('system', res, 'Đã mở bảng chia sẻ.');
+    async function readMotion() {
+        const res = await App.Native.motion();
+        report('motion', res, 'x ' + res.x + ' · y ' + res.y + ' · z ' + res.z + ' (m/s²)');
     }
 
     async function vibrate() {
         const res = await App.Native.vibrate();
-        report('system', res, 'Đã rung.');
+        report('control', res, 'Đã rung.');
     }
 
-    function goTodos() {
-        App.Router.replace('mobile.todos');
+    async function toggleTorch() {
+        const next = !torchOn;
+        const res = await App.Native.torch(next);
+        if (res.ok) {
+            setTorchOn(next);
+        }
+        report('control', res, next ? 'Đèn pin đang bật.' : 'Đã tắt đèn pin.');
     }
+
+    async function toggleAwake() {
+        const next = !awake;
+        const res = await App.Native.keepAwake(next);
+        if (res.ok) {
+            setAwake(next);
+        }
+        report('control', res, next ? 'Màn hình sẽ không tự tắt.' : 'Màn hình tự tắt như thường.');
+    }
+
+    function goTodos() { App.Router.replace('mobile.todos'); }
+    function goSystem() { App.Router.replace('mobile.device'); }
+    function goMedia() { App.Router.replace('mobile.device.media'); }
+    function goData() { App.Router.replace('mobile.device.data'); }
 </script>
 <template>
     <main class="screen">
@@ -125,59 +85,56 @@
             <button type="button" class="btn-quiet" @click(goTodos())>Công việc</button>
         </header>
 
-        <section class="card panel">
-            <h2 class="panel-title">Thông báo</h2>
-            <div class="actions">
-                <button type="button" class="btn-primary grow" @click(notifyNow())>Gửi ngay</button>
-                <button type="button" class="btn-quiet grow" @click(notifyLater())>Sau 5 giây</button>
-            </div>
-            <p class="note" @class({ 'note-fail': failed }) #if="area == 'notify'">{{ note }}</p>
-        </section>
+        <nav class="segmented">
+            <button type="button" class="tab" aria-selected="true" @click(goSystem())>Máy</button>
+            <button type="button" class="tab" aria-selected="false" @click(goMedia())>Media</button>
+            <button type="button" class="tab" aria-selected="false" @click(goData())>Dữ liệu</button>
+        </nav>
 
-        <section class="card panel">
-            <h2 class="panel-title">Ghi âm</h2>
-            <button type="button" class="btn-primary wide" #if="!recording" @click(startRecording())>Bắt đầu ghi</button>
-            <button type="button" class="btn-danger wide" #else @click(stopRecording())>Dừng và lưu</button>
-            <p class="note" @class({ 'note-fail': failed }) #if="area == 'audio'">{{ note }}</p>
-            <ul class="files" #if="recordings.length > 0">
-                <li class="file" #foreach="recordings as file" #key="file.name">
-                    <p class="file-name grow">{{ file.name }}</p>
-                    <button type="button" class="link" @click(play(file.name))>Nghe</button>
-                    <button type="button" class="link link-danger" @click(removeRecording(file.name))>Xóa</button>
-                </li>
-            </ul>
-        </section>
-
-        <section class="card panel">
-            <h2 class="panel-title">Tệp</h2>
-            <input type="text" class="input" aria-label="Tên tệp" placeholder="Tên tệp" @bind(fileName) />
-            <input type="text" class="input" aria-label="Nội dung" placeholder="Nội dung" @bind(fileText) />
-            <button type="button" class="btn-primary wide" @click(save())>Ghi tệp</button>
-            <p class="note" @class({ 'note-fail': failed }) #if="area == 'file'">{{ note }}</p>
-            <ul class="files" #if="documents.length > 0">
-                <li class="file" #foreach="documents as file" #key="file.name">
-                    <div class="body">
-                        <p class="file-name">{{ file.name }}</p>
-                        <p class="muted">{{ file.size }} byte</p>
+        <div class="columns">
+            <div class="main">
+                <section class="card panel">
+                    <h2 class="panel-title">Thông báo</h2>
+                    <div class="actions">
+                        <button type="button" class="btn-primary grow" @click(notifyNow())>Gửi ngay</button>
+                        <button type="button" class="btn-quiet grow" @click(notifyLater())>Sau 5 giây</button>
                     </div>
-                    <button type="button" class="link" @click(open(file.name))>Đọc</button>
-                    <button type="button" class="link link-danger" @click(removeDocument(file.name))>Xóa</button>
-                </li>
-            </ul>
-        </section>
+                    <p class="note" @class({ 'note-fail': failed }) #if="area == 'notify'">{{ note }}</p>
+                </section>
 
-        <section class="card panel">
-            <h2 class="panel-title">Hệ thống</h2>
-            <input type="text" class="input" aria-label="Chữ để sao chép hoặc chia sẻ" @bind(clip) />
-            <div class="actions">
-                <button type="button" class="btn-quiet grow" @click(copy())>Sao chép</button>
-                <button type="button" class="btn-quiet grow" @click(paste())>Dán</button>
+                <section class="card panel">
+                    <h2 class="panel-title">Mạng và pin</h2>
+                    <button type="button" class="btn-quiet wide" @click(readStatus())>Đọc trạng thái</button>
+                    <p class="note" @class({ 'note-fail': failed }) #if="area == 'status'">{{ note }}</p>
+                </section>
+
+                <section class="card panel">
+                    <h2 class="panel-title">Vị trí</h2>
+                    <button type="button" class="btn-quiet wide" @click(locate())>Lấy vị trí hiện tại</button>
+                    <p class="note" @class({ 'note-fail': failed }) #if="area == 'location'">{{ note }}</p>
+                </section>
             </div>
-            <div class="actions">
-                <button type="button" class="btn-quiet grow" @click(share())>Chia sẻ</button>
-                <button type="button" class="btn-quiet grow" @click(vibrate())>Rung</button>
+            <div class="main">
+                <section class="card panel">
+                    <h2 class="panel-title">Sinh trắc học</h2>
+                    <button type="button" class="btn-quiet wide" @click(authenticate())>Face ID / vân tay</button>
+                    <p class="note" @class({ 'note-fail': failed }) #if="area == 'auth'">{{ note }}</p>
+                </section>
+
+                <section class="card panel">
+                    <h2 class="panel-title">Cảm biến</h2>
+                    <button type="button" class="btn-quiet wide" @click(readMotion())>Đọc gia tốc</button>
+                    <p class="note" @class({ 'note-fail': failed }) #if="area == 'motion'">{{ note }}</p>
+                </section>
+
+                <section class="card panel">
+                    <h2 class="panel-title">Điều khiển máy</h2>
+                    <button type="button" class="btn-quiet wide" @click(vibrate())>Rung</button>
+                    <button type="button" class="btn-quiet wide" @click(toggleTorch())>{{ torchOn ? 'Tắt đèn pin' : 'Bật đèn pin' }}</button>
+                    <button type="button" class="btn-quiet wide" @click(toggleAwake())>{{ awake ? 'Cho màn hình tự tắt' : 'Giữ màn hình sáng' }}</button>
+                    <p class="note" @class({ 'note-fail': failed }) #if="area == 'control'">{{ note }}</p>
+                </section>
             </div>
-            <p class="note" @class({ 'note-fail': failed }) #if="area == 'system'">{{ note }}</p>
-        </section>
+        </div>
     </main>
 </template>

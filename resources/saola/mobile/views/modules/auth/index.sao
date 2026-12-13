@@ -68,36 +68,41 @@
 </script>
 <template>
     <main class="screen">
-        <header class="brand">
-            <p class="logo">✓</p>
-            <h1 class="brand-title">Việc cần làm</h1>
-            <p class="muted center">Ghi nhanh, làm gọn, đồng bộ trên mọi thiết bị.</p>
-        </header>
-
-        <section class="card auth-card">
-            <div class="segmented">
-                <button type="button" class="tab" aria-selected="{{ authMode == 'login' ? 'true' : 'false' }}" @click(setLogin())>Đăng nhập</button>
-                <button type="button" class="tab" aria-selected="{{ authMode == 'register' ? 'true' : 'false' }}" @click(setRegister())>Đăng ký</button>
+        <div class="columns columns-center">
+            <div class="side">
+                <header class="brand">
+                    <p class="logo">✓</p>
+                    <h1 class="brand-title">Việc cần làm</h1>
+                    <p class="muted center">Ghi nhanh, làm gọn, đồng bộ trên mọi thiết bị.</p>
+                </header>
             </div>
-            <form class="auth-form" @submit(submitAuth())>
-                <div class="field" #if="authMode == 'register'">
-                    <label class="field-label">Họ tên</label>
-                    <input type="text" class="input" placeholder="Ví dụ: Alice" @bind(name) />
-                </div>
-                <div class="field">
-                    <label class="field-label">Email</label>
-                    <input type="email" class="input" placeholder="ban@example.test" @bind(email) />
-                </div>
-                <div class="field">
-                    <label class="field-label">Mật khẩu</label>
-                    <input type="password" class="input" placeholder="Tối thiểu 8 ký tự" @bind(password) />
-                </div>
-                <p class="alert" #if="error">{{ error }}</p>
-                <button type="submit" class="btn-primary" @disabled(busy)>{{ authMode == 'register' ? 'Tạo tài khoản' : 'Đăng nhập' }}</button>
-            </form>
-        </section>
+            <div class="main">
+                <section class="card auth-card">
+                    <div class="segmented">
+                        <button type="button" class="tab" aria-selected="{{ authMode == 'login' ? 'true' : 'false' }}" @click(setLogin())>Đăng nhập</button>
+                        <button type="button" class="tab" aria-selected="{{ authMode == 'register' ? 'true' : 'false' }}" @click(setRegister())>Đăng ký</button>
+                    </div>
+                    <form class="auth-form" @submit.prevent(submitAuth())>
+                        <div class="field" #if="authMode == 'register'">
+                            <label class="field-label">Họ tên</label>
+                            <input type="text" class="input" placeholder="Ví dụ: Alice" @bind(name) />
+                        </div>
+                        <div class="field">
+                            <label class="field-label">Email</label>
+                            <input type="email" class="input" placeholder="ban@example.test" @bind(email) />
+                        </div>
+                        <div class="field">
+                            <label class="field-label">Mật khẩu</label>
+                            <input type="password" class="input" placeholder="Tối thiểu 8 ký tự" @bind(password) />
+                        </div>
+                        <p class="alert" #if="error">{{ error }}</p>
+                        <button type="submit" class="btn-primary" @disabled(busy)>{{ authMode == 'register' ? 'Tạo tài khoản' : 'Đăng nhập' }}</button>
+                    </form>
+                </section>
 
-        <p class="muted center">Tài khoản thử: alice@example.test hoặc bob@example.test, mật khẩu password.</p>
-        <button type="button" class="btn-quiet wide" @click(goDevice())>Thử tính năng thiết bị</button>
+                <p class="muted center">Tài khoản thử: alice@example.test hoặc bob@example.test, mật khẩu password.</p>
+                <button type="button" class="btn-quiet wide" @click(goDevice())>Thử tính năng thiết bị</button>
+            </div>
+        </div>
     </main>
 </template>

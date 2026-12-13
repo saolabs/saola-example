@@ -14,7 +14,7 @@ struct SaolaNativeTodoApp: App {
             }
         }
         #if os(macOS)
-        .defaultSize(width: 480, height: 740)
+        .defaultSize(width: 1100, height: 760)
         #endif
     }
 }

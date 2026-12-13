@@ -35,6 +35,12 @@
 	</dict>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Ghi âm thử ở màn Thiết bị.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Chụp ảnh thử ở màn Thiết bị.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Đọc vị trí thử ở màn Thiết bị.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Thử xác thực ở màn Thiết bị.</string>
 	<key>CFBundleIdentifier</key>
 	<string>org.saolabs.example.todo</string>
 	<key>CFBundleExecutable</key>

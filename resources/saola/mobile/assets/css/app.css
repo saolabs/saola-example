@@ -58,6 +58,16 @@ ul { list-style-type: none; }
 .grow { flex-grow: 1; }
 .wide { width: 100%; }
 
+/* Bố cục: điện thoại một cột; cửa sổ rộng (web, app desktop, máy tính bảng ngang) hai cột. */
+.columns, .side, .main { display: flex; flex-direction: column; gap: 16px; }
+@media (min-width: 760px) {
+  .screen { max-width: 1080px; padding: 32px 32px 40px; gap: 24px; }
+  .columns { flex-direction: row; align-items: flex-start; gap: 24px; }
+  .columns-center { align-items: center; }
+  .side { width: 360px; }
+  .main { flex: 1; }
+}
+
 /* đăng nhập */
 .brand { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 0 8px; }
 .logo { width: 64px; height: 64px; padding: 14px 0; border-radius: 20px; background-color: var(--accent); color: var(--accent-ink); font-size: 30px; font-weight: 800; text-align: center; }
@@ -112,7 +122,9 @@ ul { list-style-type: none; }
 .dot { width: 26px; height: 26px; padding: 3px 0; border: 2px solid var(--muted); border-radius: 50%; color: transparent; font-size: 13px; font-weight: 800; text-align: center; }
 .dot-on { border: 2px solid var(--accent); background-color: var(--accent); color: var(--accent-ink); }
 .body { display: flex; flex-direction: column; flex-grow: 1; gap: 4px; }
+/* bấm vào tên việc cũng đánh dấu xong, như ô tròn */
 .item-title { color: var(--ink); font-size: 16px; }
+.item-toggle { width: 100%; min-height: 44px; padding: 0; background-color: transparent; text-align: left; }
 .item-done { color: var(--muted); text-decoration: line-through; }
 .meta { display: flex; flex-direction: row; gap: 6px; }
 .badge { padding: 2px 6px; border-radius: 999px; font-size: 11px; font-weight: 700; }
@@ -129,6 +141,7 @@ ul { list-style-type: none; }
 .panel-title { font-size: 15px; font-weight: 700; }
 .actions { display: flex; flex-direction: row; gap: 8px; }
 .btn-danger { min-height: 48px; padding: 12px 20px; border-radius: 12px; background-color: var(--danger-bg); color: var(--danger); font-size: 15px; font-weight: 700; text-align: center; }
+.photo { width: 100%; height: 200px; object-fit: contain; border-radius: 12px; background-color: var(--soft); }
 .note { color: var(--accent); font-size: 13px; font-weight: 600; }
 .note-fail { color: var(--danger); }
 .files { display: flex; flex-direction: column; }

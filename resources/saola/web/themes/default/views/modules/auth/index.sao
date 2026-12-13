@@ -59,36 +59,41 @@
     @section('meta:title', 'Đăng nhập · Việc cần làm')
     @pageStart
     <main class="screen">
-        <header class="brand">
-            <p class="logo" aria-hidden="true">✓</p>
-            <h1 class="brand-title">Việc cần làm</h1>
-            <p class="muted center">Ghi nhanh, làm gọn, đồng bộ trên mọi thiết bị.</p>
-        </header>
-
-        <section class="card auth-card">
-            <div class="segmented" role="tablist" aria-label="Tài khoản">
-                <button type="button" role="tab" class="tab" aria-selected="{{ authMode === 'login' ? 'true' : 'false' }}" @click(switchMode('login'))>Đăng nhập</button>
-                <button type="button" role="tab" class="tab" aria-selected="{{ authMode === 'register' ? 'true' : 'false' }}" @click(switchMode('register'))>Đăng ký</button>
+        <div class="columns columns-center">
+            <div class="side">
+                <header class="brand">
+                    <p class="logo" aria-hidden="true">✓</p>
+                    <h1 class="brand-title">Việc cần làm</h1>
+                    <p class="muted center">Ghi nhanh, làm gọn, đồng bộ trên mọi thiết bị.</p>
+                </header>
             </div>
-            <form id="auth-form" class="auth-form" @submit(submitAuth(event))>
-                <div class="field" #if="authMode === 'register'">
-                    <label class="field-label" for="auth-name">Họ tên</label>
-                    <input id="auth-name" class="input" name="name" type="text" autocomplete="name" placeholder="Ví dụ: Alice" required maxlength="100">
-                </div>
-                <div class="field">
-                    <label class="field-label" for="auth-email">Email</label>
-                    <input id="auth-email" class="input" name="email" type="email" autocomplete="email" placeholder="ban@example.test" required>
-                </div>
-                <div class="field">
-                    <label class="field-label" for="auth-password">Mật khẩu</label>
-                    <input id="auth-password" class="input" name="password" type="password" autocomplete="{{ authMode === 'register' ? 'new-password' : 'current-password' }}" placeholder="Tối thiểu 8 ký tự" required minlength="8">
-                </div>
-                <p id="auth-error" class="alert" role="alert" #if="authError">{{ authError }}</p>
-                <button type="submit" class="btn-primary" @disabled(authBusy)>{{ authMode === 'register' ? 'Tạo tài khoản' : 'Đăng nhập' }}</button>
-            </form>
-        </section>
+            <div class="main">
+                <section class="card auth-card">
+                    <div class="segmented" role="tablist" aria-label="Tài khoản">
+                        <button type="button" role="tab" class="tab" aria-selected="{{ authMode === 'login' ? 'true' : 'false' }}" @click(switchMode('login'))>Đăng nhập</button>
+                        <button type="button" role="tab" class="tab" aria-selected="{{ authMode === 'register' ? 'true' : 'false' }}" @click(switchMode('register'))>Đăng ký</button>
+                    </div>
+                    <form id="auth-form" class="auth-form" @submit(submitAuth(event))>
+                        <div class="field" #if="authMode === 'register'">
+                            <label class="field-label" for="auth-name">Họ tên</label>
+                            <input id="auth-name" class="input" name="name" type="text" autocomplete="name" placeholder="Ví dụ: Alice" required maxlength="100">
+                        </div>
+                        <div class="field">
+                            <label class="field-label" for="auth-email">Email</label>
+                            <input id="auth-email" class="input" name="email" type="email" autocomplete="email" placeholder="ban@example.test" required>
+                        </div>
+                        <div class="field">
+                            <label class="field-label" for="auth-password">Mật khẩu</label>
+                            <input id="auth-password" class="input" name="password" type="password" autocomplete="{{ authMode === 'register' ? 'new-password' : 'current-password' }}" placeholder="Tối thiểu 8 ký tự" required minlength="8">
+                        </div>
+                        <p id="auth-error" class="alert" role="alert" #if="authError">{{ authError }}</p>
+                        <button type="submit" class="btn-primary" @disabled(authBusy)>{{ authMode === 'register' ? 'Tạo tài khoản' : 'Đăng nhập' }}</button>
+                    </form>
+                </section>
 
-        <p class="muted center">Tài khoản thử: alice@example.test hoặc bob@example.test, mật khẩu password.</p>
+                <p class="muted center">Tài khoản thử: alice@example.test hoặc bob@example.test, mật khẩu password.</p>
+            </div>
+        </div>
     </main>
     @pageEnd
 </template>
