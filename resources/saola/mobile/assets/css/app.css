@@ -91,7 +91,7 @@ ul { list-style-type: none; }
 .tab[aria-selected="true"] { background-color: var(--card); color: var(--ink); }
 
 /* đầu trang và thẻ tiến độ */
-.topbar { display: flex; flex-direction: row; align-items: center; gap: 12px; }
+.topbar { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .topbar-meta { display: flex; flex-direction: column; flex-grow: 1; gap: 2px; }
 .hello { font-size: 22px; font-weight: 800; }
 .hero { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 18px; background-color: var(--hero); color: var(--hero-ink); }
