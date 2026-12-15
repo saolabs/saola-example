@@ -45,3 +45,8 @@
 
 # Old dist location
 /dist
+
+# saolaui: CSS/font và template SSR chép/biên dịch từ crate thư viện (scripts/build-web.sh)
+/public/saolaui
+/resources/views/saolaui
+/platforms/android/saola-ui-libraries.*.gradle.kts

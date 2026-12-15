@@ -67,6 +67,13 @@ Biên dịch ghi mã nguồn của từng nền tảng vào `platforms/<tên>/`;
 | `build/tauri/app/` | `npm run dist:app`: SPA cho Tauri desktop (`app`) |
 | `build/macos`, `build/ios` | `scripts/build-native.sh` (liên kết `SaolaKit` + mã `.sao` biên dịch) |
 
+## Thử thư viện component saolaui
+
+Trang `modules/ui/index.sao` chỉ dùng component `@use saolaui::…` (crate `saola-ui` khai báo trong `Cargo.toml`), có hai bản giống nhau cho `web` và `mobile`.
+
+- Web: `bash scripts/build-web.sh` rồi mở `/ui`. Script tìm thư viện qua `cargo metadata`, biên dịch view của thư viện và chép CSS/font vào `public/saolaui/`.
+- macOS / iOS / Android: `npm run native:macos` (hoặc `native:ios`, `native:android`), trong app bấm «Thử tính năng thiết bị» → «saolaui».
+
 ## Cấu trúc
 
 - `src/app.rs` giữ cấu hình Laravel và đăng ký 4 context `web`, `app`, `mobile`, `api`.

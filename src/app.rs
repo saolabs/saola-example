@@ -2,7 +2,7 @@ use laravel::{Application, foundation::ApplicationBuilder, model};
 use saola_kit::SaolaServiceProvider;
 use saola_kit::context::{ContextSpec, ContextTarget};
 
-use crate::modules::{auth::Auth, device::Device, todos::Todos};
+use crate::modules::{auth::Auth, device::Device, todos::Todos, ui::Ui};
 
 laravel::db::migrations!(fn migrations = "database/migrations");
 
@@ -41,6 +41,7 @@ pub fn configure() -> ApplicationBuilder {
                     .with_module(Auth)
                     .with_module(Todos)
                     .with_module(Device)
+                    .with_module(Ui)
                     .with_minijinja_helpers(),
             );
         })

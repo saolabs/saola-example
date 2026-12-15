@@ -1,0 +1,102 @@
+@use saolaui::{ Theme, Text, Button, Avatar, IconButton, ListItem, Divider }
+@use saolaui::layout::{ Stack, Scaffold, ScrollView }
+@use saolaui::navigation::{ NavRail, NavBar, NavItem, TopAppBar }
+@use saolaui::chat::{ Message, Composer }
+<script setup lang="ts">
+    import type {ChatMessage, Conversation} from '@app/types';
+    @state(section: string = 'chat')
+    @state(drawerOpen: boolean = false)
+    @state(activeId: number = 1)
+    @state(seq: number = 3)
+    @state(conversations: Conversation[] = [
+        { id: 1, title: 'Kế hoạch ôn thi học kỳ', preview: 'Lập lịch 4 tuần cho Toán, Văn, Anh' },
+        { id: 2, title: 'Viết thư xin việc', preview: 'Vị trí thực tập sinh marketing' },
+        { id: 3, title: 'Tóm tắt báo cáo quý', preview: 'Doanh thu tăng 12% so với quý trước' }
+    ])
+    @state(messages: ChatMessage[] = [
+        { id: 1, role: 'user', text: 'Giúp mình lập kế hoạch ôn thi học kỳ trong 4 tuần.' },
+        { id: 2, role: 'assistant', text: 'Được. Tuần 1 ôn lý thuyết nền, tuần 2 làm đề theo chương, tuần 3 luyện đề tổng hợp có bấm giờ, tuần 4 chữa lỗi sai và nghỉ ngơi trước ngày thi.' }
+    ])
+
+    function openDrawer() { setDrawerOpen(true); }
+    function closeDrawer() { setDrawerOpen(false); }
+
+    function pick(id: number) {
+        setActiveId(id);
+        setDrawerOpen(false);
+    }
+
+    function newChat() {
+        setMessages([]);
+        setActiveId(0);
+        setDrawerOpen(false);
+    }
+
+    function send(text: string) {
+        const n = seq + 2;
+        setSeq(n);
+        setMessages([...messages,
+            { id: n - 1, role: 'user', text: text },
+            { id: n, role: 'assistant', text: 'Bản thử chưa nối model. Bạn vừa hỏi: ' + text }
+        ]);
+    }
+</script>
+
+{{-- Màn thử «Lam Sơn mini»: vỏ + chat của lamson-rust dựng hoàn toàn bằng saolaui. Một tệp cho web (rộng/hẹp) và app native. --}}
+<template>
+    @section('meta:title', 'Lam Sơn mini · saolaui')
+    @pageStart
+    <Theme seed="#ff5a36" mode="light">
+        <Scaffold :drawerOpen="drawerOpen" @drawerClose(closeDrawer)>
+            <NavRail #slot="rail">
+                <template #slot="header">
+                    <Avatar name="Lam Sơn" :size="40" />
+                </template>
+                <NavItem icon="message" label="Trò chuyện" :active="section == 'chat'" @click(() => setSection('chat')) />
+                <NavItem icon="bot" label="Agent" :active="section == 'agents'" @click(() => setSection('agents')) />
+                <NavItem icon="users" label="Cộng tác" :active="section == 'team'" @click(() => setSection('team')) />
+                <NavItem icon="graduation" label="Học" :active="section == 'edu'" @click(() => setSection('edu')) />
+                <NavItem icon="folder" label="Tài liệu" :active="section == 'docs'" @click(() => setSection('docs')) />
+                <template #slot="footer">
+                    <Avatar name="Doãn" :size="36" />
+                </template>
+            </NavRail>
+
+            <Stack #slot="sidebar" gap="xs" padding="sm" fill="true">
+                <Button variant="tonal" icon="plus" @click(newChat)>Cuộc trò chuyện mới</Button>
+                <Text variant="labelMedium" color="onSurfaceVariant" marginTop="12" marginStart="16">Gần đây</Text>
+                <ListItem #foreach="conversations as c" #key="c.id" :headline="c.title" :supporting="c.preview" :selected="c.id == activeId" @click(() => pick(c.id)) />
+                <Divider marginY="8" />
+                <ListItem headline="Lưu trữ" icon="archive" />
+                <ListItem headline="Thùng rác" icon="trash" />
+            </Stack>
+
+            <TopAppBar #slot="topBar" title="Lam Sơn AI">
+                <IconButton #slot="leading" icon="menu" label="Mở lịch sử" @click(openDrawer) />
+                <IconButton #slot="trailing" icon="pencil" label="Cuộc trò chuyện mới" @click(newChat) />
+            </TopAppBar>
+
+            <NavBar #slot="bottomBar">
+                <NavItem icon="message" label="Trò chuyện" :active="section == 'chat'" @click(() => setSection('chat')) />
+                <NavItem icon="bot" label="Agent" :active="section == 'agents'" @click(() => setSection('agents')) />
+                <NavItem icon="folder" label="Tài liệu" :active="section == 'docs'" @click(() => setSection('docs')) />
+                <NavItem icon="user" label="Tôi" :active="section == 'me'" @click(() => setSection('me')) />
+            </NavBar>
+
+            <ScrollView anchor="bottom" gap="lg" padding="md" fill="true">
+                @if(messages.length == 0)
+                    <Stack gap="sm" align="center" marginTop="64">
+                        <Avatar name="Lam Sơn" :size="56" />
+                        <Text variant="headlineSmall">Hôm nay bạn cần gì?</Text>
+                        <Text variant="bodyMedium" color="onSurfaceVariant">Hỏi, viết, tóm tắt hay lập kế hoạch đều được.</Text>
+                    </Stack>
+                @endif
+                <Message #foreach="messages as m" #key="m.id" :role="m.role" name="Lam Sơn">
+                    <Text variant="bodyLarge" :color="m.role == 'user' ? 'onPrimaryContainer' : 'onSurface'">{{ m.text }}</Text>
+                </Message>
+            </ScrollView>
+            <Composer placeholder="Nhắn cho Lam Sơn…" margin="12" @send(send) />
+        </Scaffold>
+    </Theme>
+    @pageEnd
+</template>

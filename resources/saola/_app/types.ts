@@ -14,3 +14,17 @@ export interface ApiError {
     errors?: Record<string, unknown>;
     response?: {data?: {errors?: Record<string, unknown>}};
 }
+
+/** Một tin nhắn trong màn thử Lam Sơn mini (chỉ ở client). */
+export interface ChatMessage {
+    id: number;
+    role: string;
+    text: string;
+}
+
+/** Một cuộc trò chuyện ở cột lịch sử của Lam Sơn mini. */
+export interface Conversation {
+    id: number;
+    title: string;
+    preview: string;
+}

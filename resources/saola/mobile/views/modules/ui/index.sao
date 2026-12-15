@@ -1,0 +1,74 @@
+@use saolaui::{ Theme, Surface, Text, Strong, Em, Icon, Button, Divider }
+@use saolaui::layout::{ Stack, Row, Box }
+@state count: number = 0
+@state liked: boolean = false
+
+{{-- Trang thử thư viện saolaui: cùng một mã chạy trên web, iOS, macOS, Android. Chỉ dùng component thư viện. --}}
+<template>
+    @section('meta:title', 'saolaui · Việc cần làm')
+    @pageStart
+    <Theme seed="#0f766e" mode="light">
+        <Stack gap="lg" padding="lg">
+            <Stack gap="xs">
+                <Text variant="headlineSmall">Thư viện saolaui</Text>
+                <Text variant="bodyMedium" color="onSurfaceVariant">Một mã .sao, giao diện native trên mọi nền tảng.</Text>
+            </Stack>
+
+            <Surface tone="surfaceContainerLow" padding="md" border>
+                <Text #slot="header" variant="titleMedium">Nút</Text>
+                <Stack gap="sm">
+                    <Row gap="sm">
+                        <Button @click(setCount(count + 1))>Bấm {{ count }}</Button>
+                        <Button variant="tonal" icon="plus" @click(setCount(count + 1))>Tonal</Button>
+                        <Button variant="outlined">Outlined</Button>
+                    </Row>
+                    <Row gap="sm">
+                        <Button variant="text">Text</Button>
+                        <Button variant="elevated" icon="star">Elevated</Button>
+                        <Button disabled>Disabled</Button>
+                    </Row>
+                </Stack>
+                <template #slot="footer">
+                    <Button variant="text" size="sm" @click(setCount(0))>Đặt lại bộ đếm</Button>
+                </template>
+            </Surface>
+
+            <Surface tone="surfaceContainerLow" padding="md" border>
+                <Text #slot="header" variant="titleMedium">Chữ</Text>
+                <Stack gap="xs">
+                    <Text variant="titleLarge">Title Large</Text>
+                    <Text variant="bodyLarge">Body Large: <Strong>đậm</Strong> và <Em>nghiêng</Em>.</Text>
+                    <Text variant="bodySmall" color="onSurfaceVariant">Body Small, màu phụ</Text>
+                    <Text variant="labelMedium" color="primary">Label Medium, màu chính</Text>
+                </Stack>
+            </Surface>
+
+            <Surface tone="surfaceContainerLow" padding="md" border>
+                <Text #slot="header" variant="titleMedium">Biểu tượng</Text>
+                <Row gap="md">
+                    <Icon name="home" />
+                    <Icon name="search" color="primary" />
+                    <Icon name="heart" color="error" :filled="liked" />
+                    <Icon name="settings" />
+                    <Icon name="check-circle" color="success" />
+                </Row>
+                <template #slot="footer">
+                    <Button variant="tonal" size="sm" icon="heart" @click(setLiked(!liked))>{{ liked ? 'Bỏ thích' : 'Thích' }}</Button>
+                </template>
+            </Surface>
+
+            <Surface tone="primaryContainer" padding="md" elevation="1">
+                <Row gap="sm">
+                    <Icon name="info" color="primary" />
+                    <Text>Surface tone primaryContainer, elevation 1</Text>
+                </Row>
+            </Surface>
+
+            <Divider />
+            <Box padding="sm" border shape="md">
+                <Text variant="bodySmall" color="onSurfaceVariant">Box có viền, bo góc md</Text>
+            </Box>
+        </Stack>
+    </Theme>
+    @pageEnd
+</template>

@@ -29,3 +29,4 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.2")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
 }
+if (rootProject.file("saola-ui-libraries.app.gradle.kts").exists()) apply(from = rootProject.file("saola-ui-libraries.app.gradle.kts"))
