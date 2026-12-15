@@ -1,4 +1,4 @@
-@use saolaui::{ Theme, Surface, Text, Strong, Em, Icon, Button, Divider }
+@use saolaui::{ Theme, TopAppBar, Surface, Text, Strong, Em, Icon, Button, Divider }
 @use saolaui::layout::{ Stack, Row, Box }
 @state count: number = 0
 @state liked: boolean = false
@@ -8,11 +8,10 @@
     @section('meta:title', 'saolaui · Việc cần làm')
     @pageStart
     <Theme seed="#0f766e" mode="light">
+        {{-- thanh trên của trang: trên native thay thanh điều hướng hệ thống, nút quay lại nằm cạnh tiêu đề --}}
+        <TopAppBar title="Thư viện saolaui" />
         <Stack gap="lg" padding="lg">
-            <Stack gap="xs">
-                <Text variant="headlineSmall">Thư viện saolaui</Text>
-                <Text variant="bodyMedium" color="onSurfaceVariant">Một mã .sao, giao diện native trên mọi nền tảng.</Text>
-            </Stack>
+            <Text variant="bodyMedium" color="onSurfaceVariant">Một mã .sao, giao diện native trên mọi nền tảng.</Text>
 
             <Surface tone="surfaceContainerLow" padding="md" border>
                 <Text #slot="header" variant="titleMedium">Nút</Text>
