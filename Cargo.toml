@@ -13,7 +13,7 @@ name = "app"
 jiff = "1"
 laravel-rust = { version = "0.3", features = ["database-sqlite"] }
 http = "1"
-saola-kit = { version = "0.5.0", features = ["page", "tokens", "database-sqlite"] }
+saola-kit = { version = "0.6.0", features = ["page", "tokens", "database-sqlite"] }
 # Thư viện component `@use saolaui::…` (chưa phát hành: dùng repo cạnh bên).
 saola-ui = { path = "../saola-ui" }
 mimalloc = "0.1"
