@@ -3051,12 +3051,17 @@ dependencies = [
 
 [[package]]
 name = "saola-native"
-version = "0.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2f191e082e2fb92979bd07059061bbc23161a250d3adb69f756075e1ba9a1530"
+version = "0.4.0"
 dependencies = [
  "android-keyring",
  "keyring",
+]
+
+[[package]]
+name = "saola-tauri"
+version = "0.1.0"
+dependencies = [
+ "saola-native",
  "tauri",
 ]
 
@@ -3064,7 +3069,7 @@ dependencies = [
 name = "saola-todo-shell"
 version = "0.1.0"
 dependencies = [
- "saola-native",
+ "saola-tauri",
  "tauri",
  "tauri-build",
 ]
@@ -5249,4 +5254,4 @@ dependencies = [
 
 [[patch.unused]]
 name = "saola-kit"
-version = "0.4.3"
+version = "0.5.0"

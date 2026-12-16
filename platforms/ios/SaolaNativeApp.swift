@@ -1,5 +1,5 @@
 import SwiftUI
-import SaolaKit
+import SaolaNative
 
 @main
 struct SaolaNativeTodoApp: App {

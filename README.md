@@ -33,11 +33,11 @@ xcrun simctl launch booted org.saolabs.example.todo
 bash scripts/build-native.sh android   # sinh mã Compose vào platforms/android/generated/
 ```
 
-Script tự chạy `cargo run -- saola:export-dist`, gọi `rust-saoc native-build` biên dịch `resources/saola/mobile/views/modules/todos/index.sao` + `resources/saola/mobile/assets/css/app.css` ra SwiftUI/Compose (dùng chung `SaolaKit`), và đóng gói bản macOS/iOS mà không cần viết logic HTTP/Auth bằng tay.
+Script tự chạy `cargo run -- saola:export-dist`, gọi `rust-saoc native-build` biên dịch `resources/saola/mobile/views/modules/todos/index.sao` + `resources/saola/mobile/assets/css/app.css` ra SwiftUI/Compose (dùng chung `SaolaNative`), và đóng gói bản macOS/iOS mà không cần viết logic HTTP/Auth bằng tay.
 
 ## Chạy bản đóng gói (Tauri, WebView)
 
-Dự án Tauri 2 ở `platforms/tauri/src-tauri` mang bản dist của giao diện `.sao` và gọi API Laravel bằng `fetch` của WebView (CORS do máy chủ cấp). Cùng cấu trúc view `modules/todos/index.sao`. Token đăng nhập (khi ví dụ có đăng nhập) nằm trong keychain nhờ crate `saola-native`; ba lệnh `secure_get/set/delete` đăng ký ở `platforms/tauri/src-tauri/src/lib.rs`.
+Dự án Tauri 2 ở `platforms/tauri/src-tauri` mang bản dist của giao diện `.sao` và gọi API Laravel bằng `fetch` của WebView (CORS do máy chủ cấp). Cùng cấu trúc view `modules/todos/index.sao`. Token đăng nhập (khi ví dụ có đăng nhập) nằm trong keychain nhờ crate `saola-tauri`; ba lệnh `secure_get/set/delete` đăng ký ở `platforms/tauri/src-tauri/src/lib.rs`.
 
 ```sh
 npm ci
@@ -65,7 +65,7 @@ Biên dịch ghi mã nguồn của từng nền tảng vào `platforms/<tên>/`;
 | `platforms/android/` | entrypoint `SaolaNativeActivity.kt` + mã Compose sinh `generated/` |
 | `build/web/` | `npm run dist`: SPA cho `web` |
 | `build/tauri/app/` | `npm run dist:app`: SPA cho Tauri desktop (`app`) |
-| `build/macos`, `build/ios` | `scripts/build-native.sh` (liên kết `SaolaKit` + mã `.sao` biên dịch) |
+| `build/macos`, `build/ios` | `scripts/build-native.sh` (liên kết `SaolaNative` + mã `.sao` biên dịch) |
 
 ## Thử thư viện component saolaui
 

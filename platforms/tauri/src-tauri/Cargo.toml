@@ -17,8 +17,8 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = [] }
 
-# Token đăng nhập nằm trong keychain của hệ điều hành (Android: Keystore) qua crate saola-native.
-saola-native = "0.1"
+# Token đăng nhập nằm trong keychain của hệ điều hành (Android: Keystore) qua crate saola-tauri.
+saola-tauri = { version = "0.1", path = "../../../../saola-tauri" }
 
 [profile.release]
 lto = true

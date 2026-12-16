@@ -5,5 +5,5 @@
 mod generated;
 
 fn main() {
-    saolakit::run(generated::APP);
+    saola_native::run(generated::APP);
 }
