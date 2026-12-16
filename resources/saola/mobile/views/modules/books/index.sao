@@ -1,0 +1,140 @@
+@use saolaui::{ Theme, Text, Avatar, ListItem }
+@use saolaui::layout::{ Stack, Row, Scaffold, ScrollView, Carousel, Grid }
+@use saolaui::navigation::{ NavRail, NavBar, NavItem, TopAppBar }
+@use saolaui::data::{ SectionHeader, Cover, Rating, Badge }
+@use saolaui::inputs::{ SearchField }
+<script setup lang="ts">
+    import type {Book, OwnedBook} from '@app/types';
+    @state(tab: string = 'home')
+    @state(library: OwnedBook[] = [
+        { id: 1, title: 'Truyện Kiều', author: 'Nguyễn Du', color: '#7c3aed', progress: 12, fresh: false },
+        { id: 2, title: 'Số đỏ', author: 'Vũ Trọng Phụng', color: '#be185d', progress: 0, fresh: true }
+    ])
+    @state(topFree: Book[] = [
+        { id: 3, title: 'Kiêu hãnh và định kiến', author: 'Jane Austen', color: '#0f766e', rating: '4.7', count: '12 N' },
+        { id: 4, title: 'Các yếu tố lãnh đạo thành công', author: 'Saola Education', color: '#6d28d9', rating: '3.2', count: '620' },
+        { id: 5, title: 'Sổ tay giáo viên tiểu học', author: 'Saola Education', color: '#334155', rating: '3.2', count: '181' }
+    ])
+    @state(kids: Book[] = [
+        { id: 6, title: 'Dế Mèn phiêu lưu ký', author: 'Tô Hoài', color: '#15803d', rating: '4.9', count: '8 N' },
+        { id: 7, title: 'Frankenstein', author: 'Mary Shelley', color: '#65a30d', rating: '4.4', count: '3 N' },
+        { id: 8, title: 'Hoàng tử bé', author: 'Saint-Exupéry', color: '#0369a1', rating: '4.8', count: '15 N' },
+        { id: 9, title: 'Kính vạn hoa', author: 'Nguyễn Nhật Ánh', color: '#c2410c', rating: '4.6', count: '5 N' }
+    ])
+    @state(nonfiction: Book[] = [
+        { id: 10, title: 'Binh pháp Tôn Tử', author: 'Tôn Vũ', color: '#ea580c', rating: '4.5', count: '9 N' },
+        { id: 11, title: 'Sự sống trên Trái Đất', author: 'E. O. Wilson', color: '#1f6f8b', rating: '4.3', count: '1 N' },
+        { id: 12, title: 'Việt Nam sử lược', author: 'Trần Trọng Kim', color: '#b45309', rating: '4.7', count: '4 N' }
+    ])
+    @state(genres: Book[] = [
+        { id: 13, title: 'Tiểu thuyết và văn học', author: '', color: '#9a3412', rating: '0', count: '' },
+        { id: 14, title: 'Lịch sử', author: '', color: '#075985', rating: '0', count: '' },
+        { id: 15, title: 'Khoa học', author: '', color: '#166534', rating: '0', count: '' }
+    ])
+    @state(trending: string[] = ['tư duy phản biện', 'sách tiếng việt', 'sherlock holmes', 'đắc nhân tâm', 'âm nhạc', 'truyện kiều', 'kiêu hãnh và định kiến', 'hoàng tử bé', 'lịch sử việt nam'])
+    @state(results: string[] = ['tư duy phản biện', 'sách tiếng việt', 'sherlock holmes', 'đắc nhân tâm', 'âm nhạc', 'truyện kiều', 'kiêu hãnh và định kiến', 'hoàng tử bé', 'lịch sử việt nam'])
+
+    function own(b: Book) {
+        if (library.some((x: OwnedBook) => x.id == b.id)) return;
+        setLibrary([...library, { id: b.id, title: b.title, author: b.author, color: b.color, progress: 0, fresh: true }]);
+        setTab('library');
+    }
+
+    function search(q: string) {
+        const k = q.trim().toLowerCase();
+        setResults(k ? trending.filter((t: string) => t.includes(k)) : trending);
+    }
+</script>
+
+{{-- Màn thử «Kệ Sách»: app đọc sách dựng hoàn toàn bằng saolaui (Carousel, Grid, Cover, SectionHeader, SearchField…). Một tệp cho web và app native. --}}
+<template>
+    @section('meta:title', 'Kệ Sách · saolaui')
+    @pageStart
+    <Theme seed="#f97316" mode="light">
+        <Scaffold>
+            <NavRail #slot="rail">
+                <NavItem icon="home" label="Trang chủ" :active="tab == 'home'" @click(() => setTab('home')) />
+                <NavItem icon="library" label="Thư viện" :active="tab == 'library'" @click(() => setTab('library')) />
+                <NavItem icon="bag" label="Cửa hàng" :active="tab == 'store'" @click(() => setTab('store')) />
+                <NavItem icon="search" label="Tìm kiếm" :active="tab == 'search'" @click(() => setTab('search')) />
+            </NavRail>
+
+            <NavBar #slot="bottomBar" variant="floating">
+                <NavItem icon="home" label="Trang chủ" :active="tab == 'home'" @click(() => setTab('home')) />
+                <NavItem icon="library" label="Thư viện" :active="tab == 'library'" @click(() => setTab('library')) />
+                <NavItem icon="bag" label="Cửa hàng" :active="tab == 'store'" @click(() => setTab('store')) />
+                <NavItem icon="search" label="Tìm kiếm" :active="tab == 'search'" @click(() => setTab('search')) />
+            </NavBar>
+
+            <ScrollView gap="lg" fill="true">
+                @if(tab == 'home')
+                    <TopAppBar title="Trang chủ" size="large">
+                        <Avatar #slot="trailing" name="Bạn đọc" :size="36" marginEnd="12" />
+                    </TopAppBar>
+                    <SectionHeader title="Muốn đọc" subtitle="Sách bạn sẽ muốn đọc tiếp theo." :chevron="true" marginX="16" @click(() => setTab('library')) />
+                    <Carousel>
+                        <Stack #foreach="library as b" #key="b.id" gap="xs" width="128">
+                            <Cover :title="b.title" :subtitle="b.author" :color="b.color" />
+                        </Stack>
+                    </Carousel>
+                    <SectionHeader title="Khám phá thêm" marginX="16" />
+                    <Carousel>
+                        <Stack #foreach="genres as g" #key="g.id" width="240">
+                            <Cover :title="g.title" :color="g.color" :ratio="1.6" @click(() => setTab('store')) />
+                        </Stack>
+                    </Carousel>
+                @elseif(tab == 'library')
+                    <TopAppBar title="Thư viện" size="large" />
+                    <Grid :minItemWidth="128" gap="lg" marginX="16">
+                        <Stack #foreach="library as b" #key="b.id" gap="xs">
+                            <Cover :title="b.title" :subtitle="b.author" :color="b.color" />
+                            <Row gap="xs">
+                                @if(b.fresh)
+                                    <Badge label="MỚI" />
+                                @else
+                                    <Text variant="labelSmall" color="onSurfaceVariant">{{ b.progress }}%</Text>
+                                @endif
+                            </Row>
+                        </Stack>
+                    </Grid>
+                    <Text variant="bodyMedium" color="onSurfaceVariant" align="center" marginTop="24">{{ library.length }} sách</Text>
+                @elseif(tab == 'store')
+                    <TopAppBar title="Cửa hàng" size="large" />
+                    <SectionHeader title="Top miễn phí" :chevron="true" marginX="16" />
+                    <Stack gap="md" marginX="16">
+                        <Row #foreach="topFree as b" #key="b.id" gap="md">
+                            <Cover :title="b.title" :color="b.color" width="56" @click(() => own(b)) />
+                            <Text variant="headlineSmall">{{ b.id - 2 }}</Text>
+                            <Stack gap="xs" grow="1">
+                                <Text variant="titleSmall" :maxLines="2">{{ b.title }}</Text>
+                                <Text variant="bodySmall" color="onSurfaceVariant">{{ b.author }}</Text>
+                                <Rating :value="b.rating" :count="b.count" />
+                            </Stack>
+                        </Row>
+                    </Stack>
+                    <SectionHeader title="Trẻ em và thiếu niên" :chevron="true" marginX="16" />
+                    <Carousel>
+                        <Stack #foreach="kids as b" #key="b.id" gap="xs" width="140">
+                            <Cover :title="b.title" :subtitle="b.author" :color="b.color" @click(() => own(b)) />
+                        </Stack>
+                    </Carousel>
+                    <SectionHeader title="Phi hư cấu" :chevron="true" marginX="16" />
+                    <Carousel>
+                        <Stack #foreach="nonfiction as b" #key="b.id" gap="xs" width="140">
+                            <Cover :title="b.title" :subtitle="b.author" :color="b.color" @click(() => own(b)) />
+                        </Stack>
+                    </Carousel>
+                @else
+                    <TopAppBar title="Tìm kiếm" size="large" />
+                    <SearchField placeholder="Tên sách, tác giả" marginX="16" @input(search) />
+                    <Stack gap="0" marginX="8">
+                        <SectionHeader title="Xu hướng" marginX="8" />
+                        <ListItem #foreach="results as t" #key="t" icon="search" :headline="t" />
+                    </Stack>
+                @endif
+                <Stack height="96" />
+            </ScrollView>
+        </Scaffold>
+    </Theme>
+    @pageEnd
+</template>

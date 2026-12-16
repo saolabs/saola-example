@@ -28,3 +28,23 @@ export interface Conversation {
     title: string;
     preview: string;
 }
+
+/** Một cuốn sách trong màn thử «Kệ Sách» (chỉ ở client). */
+export interface Book {
+    id: number;
+    title: string;
+    author: string;
+    color: string;
+    rating: string;
+    count: string;
+}
+
+/** Sách đã có trong thư viện: tiến độ đọc và cờ mới thêm. */
+export interface OwnedBook {
+    id: number;
+    title: string;
+    author: string;
+    color: string;
+    progress: number;
+    fresh: boolean;
+}

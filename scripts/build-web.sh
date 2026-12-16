@@ -16,7 +16,7 @@ compile() { # <tệp .sao> <tên view> <tệp html> <tệp ts>
   "$compiler" view-file "$1" --view-path="$2" > "$4"
 }
 
-for mod in auth todos ui lamson; do
+for mod in auth todos ui lamson books; do
   compile "$theme/views/modules/$mod/index.sao" "web.modules.$mod.index" \
     "resources/views/web/modules/$mod/index.html" "$gen/web/modules/$mod/index.ts"
 done

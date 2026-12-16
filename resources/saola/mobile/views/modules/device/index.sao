@@ -73,6 +73,7 @@
     function goTodos() { App.Router.replace('mobile.todos'); }
     function goUi() { App.Router.go('mobile.ui'); }
     function goLamson() { App.Router.go('mobile.lamson'); }
+    function goBooks() { App.Router.go('mobile.books'); }
     function goSystem() { App.Router.replace('mobile.device'); }
     function goMedia() { App.Router.replace('mobile.device.media'); }
     function goData() { App.Router.replace('mobile.device.data'); }
@@ -86,6 +87,7 @@
             </div>
             <button type="button" class="btn-quiet" @click(goUi())>saolaui</button>
             <button type="button" class="btn-quiet" @click(goLamson())>Lam Sơn</button>
+            <button type="button" class="btn-quiet" @click(goBooks())>Sách</button>
             <button type="button" class="btn-quiet" @click(goTodos())>Công việc</button>
         </header>
 

@@ -1,7 +1,19 @@
 @use saolaui::{ Theme, TopAppBar, Surface, Text, Strong, Em, Icon, Button, Divider }
-@use saolaui::layout::{ Stack, Row, Box }
+@use saolaui::layout::{ Stack, Row, Box, Card, Accordion }
+@use saolaui::actions::{ Chip, Fab }
+@use saolaui::inputs::{ Checkbox, Switch, Radio, TextField, Slider, Segment, SegmentItem }
+@use saolaui::feedback::{ ProgressBar, Spinner, Skeleton }
+@use saolaui::navigation::{ Breadcrumbs, Breadcrumb }
 @state count: number = 0
 @state liked: boolean = false
+@state agree: boolean = true
+@state notify: boolean = false
+@state plan: string = 'month'
+@state level: number = 40
+@state view: string = 'list'
+@state name: string = ''
+@state onlyFree: boolean = true
+@state onlyNew: boolean = false
 
 {{-- Trang thử thư viện saolaui: cùng một mã chạy trên web, iOS, macOS, Android. Chỉ dùng component thư viện. --}}
 <template>
@@ -16,12 +28,12 @@
             <Surface tone="surfaceContainerLow" padding="md" border>
                 <Text #slot="header" variant="titleMedium">Nút</Text>
                 <Stack gap="sm">
-                    <Row gap="sm">
+                    <Row gap="sm" wrap="true">
                         <Button @click(setCount(count + 1))>Bấm {{ count }}</Button>
                         <Button variant="tonal" icon="plus" @click(setCount(count + 1))>Tonal</Button>
                         <Button variant="outlined">Outlined</Button>
                     </Row>
-                    <Row gap="sm">
+                    <Row gap="sm" wrap="true">
                         <Button variant="text">Text</Button>
                         <Button variant="elevated" icon="star">Elevated</Button>
                         <Button disabled>Disabled</Button>
@@ -62,6 +74,88 @@
                     <Text>Surface tone primaryContainer, elevation 1</Text>
                 </Row>
             </Surface>
+
+            <Breadcrumbs>
+                <Breadcrumb label="Trang chủ" />
+                <Breadcrumb label="Thư viện" />
+                <Breadcrumb label="saolaui" :current="true" />
+            </Breadcrumbs>
+
+            <Card title="Thẻ" subtitle="Card elevated, filled, outlined">
+                <Text variant="bodyMedium">Nội dung thẻ: chữ, nút, ảnh…</Text>
+                <Row gap="sm">
+                    <Button variant="text" size="sm">Huỷ</Button>
+                    <Button size="sm">Đồng ý</Button>
+                </Row>
+            </Card>
+            <Card title="Filled" variant="filled" />
+            <Card title="Outlined" variant="outlined" />
+
+            <Stack gap="0">
+                <Accordion title="Câu hỏi thường gặp" :open="true">
+                    <Text variant="bodyMedium" color="onSurfaceVariant">Accordion giữ trạng thái mở/đóng trong chính nó.</Text>
+                </Accordion>
+                <Accordion title="Chính sách đổi trả">
+                    <Text variant="bodyMedium" color="onSurfaceVariant">Đổi trong 7 ngày.</Text>
+                </Accordion>
+            </Stack>
+
+            <Surface tone="surfaceContainerLow" padding="md" border>
+                <Text #slot="header" variant="titleMedium">Lựa chọn</Text>
+                <Stack gap="xs">
+                    <Row gap="sm" wrap="true">
+                        <Chip label="Miễn phí" :selected="onlyFree" @click(setOnlyFree(!onlyFree)) />
+                        <Chip label="Mới" :selected="onlyNew" @click(setOnlyNew(!onlyNew)) />
+                        <Chip label="Gợi ý" icon="sparkles" />
+                    </Row>
+                    <Checkbox label="Đồng ý điều khoản" :checked="agree" @change(setAgree) />
+                    <Switch label="Nhận thông báo" :checked="notify" @change(setNotify) />
+                    <Radio label="Theo tháng" :checked="plan == 'month'" @select(() => setPlan('month')) />
+                    <Radio label="Theo năm" :checked="plan == 'year'" @select(() => setPlan('year')) />
+                    <Text variant="bodySmall" color="onSurfaceVariant">Gói: {{ plan == 'month' ? 'tháng' : 'năm' }} · thông báo {{ notify ? 'bật' : 'tắt' }}</Text>
+                </Stack>
+            </Surface>
+
+            <Surface tone="surfaceContainerLow" padding="md" border>
+                <Text #slot="header" variant="titleMedium">Nhập liệu</Text>
+                <Stack gap="md">
+                    <TextField label="Họ tên" placeholder="Nguyễn Văn A" @input(setName) />
+                    <TextField label="Email" type="email" placeholder="ban@example.test" error="Email chưa đúng dạng" />
+                    <TextField label="Ghi chú" :multiline="true" :rows="3" placeholder="Viết vài dòng…" />
+                    <Text variant="bodySmall" color="onSurfaceVariant">Xin chào {{ name ? name : 'bạn' }}</Text>
+                    <Segment>
+                        <SegmentItem label="Danh sách" :selected="view == 'list'" @click(() => setView('list')) />
+                        <SegmentItem label="Lưới" :selected="view == 'grid'" @click(() => setView('grid')) />
+                        <SegmentItem label="Bản đồ" :selected="view == 'map'" @click(() => setView('map')) />
+                    </Segment>
+                    <Slider :value="level" :min="0" :max="100" :step="5" @change(setLevel) />
+                    <Text variant="bodySmall" color="onSurfaceVariant">Mức: {{ level }}</Text>
+                </Stack>
+            </Surface>
+
+            <Surface tone="surfaceContainerLow" padding="md" border>
+                <Text #slot="header" variant="titleMedium">Tiến trình</Text>
+                <Stack gap="md">
+                    <ProgressBar :value="level / 100" />
+                    <ProgressBar :indeterminate="true" />
+                    <Row gap="md">
+                        <Spinner />
+                        <Spinner :size="36" />
+                    </Row>
+                    <Row gap="md">
+                        <Skeleton shape="circle" />
+                        <Stack gap="xs" grow="1">
+                            <Skeleton />
+                            <Skeleton width="60%" />
+                        </Stack>
+                    </Row>
+                </Stack>
+            </Surface>
+
+            <Row gap="md">
+                <Fab icon="plus" />
+                <Fab icon="pencil" label="Soạn mới" />
+            </Row>
 
             <Divider />
             <Box padding="sm" border shape="md">
