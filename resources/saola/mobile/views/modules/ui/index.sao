@@ -1,9 +1,11 @@
 @use saolaui::{ Theme, TopAppBar, Surface, Text, Strong, Em, Icon, Button, Divider }
-@use saolaui::layout::{ Stack, Row, Box, Card, Accordion }
+@use saolaui::layout::{ Stack, Row, Box, Card, Accordion, ScrollView }
 @use saolaui::actions::{ Chip, Fab }
-@use saolaui::inputs::{ Checkbox, Switch, Radio, TextField, Slider, Segment, SegmentItem }
+@use saolaui::inputs::{ Checkbox, Switch, Radio, TextField, Slider, Segment, SegmentItem, Select, SelectOption, DatePicker }
+@use saolaui::overlays::{ Modal, Alert, Toast, Loading, Menu, MenuItem }
 @use saolaui::feedback::{ ProgressBar, Spinner, Skeleton }
 @use saolaui::navigation::{ Breadcrumbs, Breadcrumb }
+@use saolaui::data::{ ListItem, SwipeItem, SwipeAction, ReorderList, ReorderItem }
 @state count: number = 0
 @state liked: boolean = false
 @state agree: boolean = true
@@ -14,6 +16,18 @@
 @state name: string = ''
 @state onlyFree: boolean = true
 @state onlyNew: boolean = false
+@state city: string = 'hn'
+@state day: string = '2026-12-16'
+@state hour: string = '08:30'
+@state sheet: boolean = false
+@state dialog: boolean = false
+@state confirmOpen: boolean = false
+@state toastText: string = ''
+@state busy: boolean = false
+@state refreshing: boolean = false
+@state mails: string[] = ['Hoá đơn tháng 12', 'Lịch họp nhóm', 'Thư mời hội thảo']
+@state tasks: string[] = ['Mua sữa', 'Gửi báo cáo', 'Gọi cho mẹ', 'Đặt vé tàu']
+@state feed: string[] = ['Mục 1', 'Mục 2', 'Mục 3', 'Mục 4', 'Mục 5', 'Mục 6', 'Mục 7', 'Mục 8', 'Mục 9', 'Mục 10', 'Mục 11', 'Mục 12']
 
 {{-- Trang thử thư viện saolaui: cùng một mã chạy trên web, iOS, macOS, Android. Chỉ dùng component thư viện. --}}
 <template>
@@ -156,6 +170,86 @@
                 <Fab icon="plus" />
                 <Fab icon="pencil" label="Soạn mới" />
             </Row>
+
+            <Surface tone="surfaceContainerLow" padding="md" border>
+                <Text #slot="header" variant="titleMedium">Chọn và ngày giờ</Text>
+                <Stack gap="md">
+                    <Select label="Thành phố" placeholder="Chọn thành phố" @change(setCity)>
+                        <SelectOption value="hn" label="Hà Nội" :selected="city == 'hn'" />
+                        <SelectOption value="hcm" label="TP. Hồ Chí Minh" :selected="city == 'hcm'" />
+                        <SelectOption value="dn" label="Đà Nẵng" :selected="city == 'dn'" />
+                    </Select>
+                    <Row gap="md">
+                        <DatePicker label="Ngày" :value="day" grow="1" @change(setDay) />
+                        <DatePicker label="Giờ" mode="time" :value="hour" grow="1" @change(setHour) />
+                    </Row>
+                    <Text variant="bodySmall" color="onSurfaceVariant">Đã chọn: {{ city }}, {{ day }} lúc {{ hour }}</Text>
+                </Stack>
+            </Surface>
+
+            <Surface tone="surfaceContainerLow" padding="md" border>
+                <Row #slot="header" gap="sm" align="center">
+                    <Text variant="titleMedium" grow="1">Lớp phủ</Text>
+                    <Menu>
+                        <MenuItem label="Sửa" icon="pencil" @click(setToastText('Đã chọn Sửa')) />
+                        <MenuItem label="Lưu trữ" icon="archive" @click(setToastText('Đã lưu trữ')) />
+                        <MenuItem label="Xoá" icon="trash" destructive @click(setConfirmOpen(true)) />
+                    </Menu>
+                </Row>
+                <Row gap="sm" wrap="true">
+                    <Button variant="tonal" @click(setSheet(true))>Sheet</Button>
+                    <Button variant="tonal" @click(setDialog(true))>Dialog</Button>
+                    <Button variant="tonal" @click(setConfirmOpen(true))>Alert</Button>
+                    <Button variant="tonal" @click(setToastText('Đã lưu thay đổi'))>Toast</Button>
+                    <Button variant="tonal" @click(setBusy(true))>Loading</Button>
+                </Row>
+            </Surface>
+
+            <Surface tone="surfaceContainerLow" padding="md" border>
+                <Text #slot="header" variant="titleMedium">Kéo để tải, cuộn vô tận</Text>
+                <ScrollView height="240" gap="xs" :refreshing="refreshing" @refresh(setRefreshing(true)) @end(setFeed(feed.concat(['Mục ' + (feed.length + 1), 'Mục ' + (feed.length + 2), 'Mục ' + (feed.length + 3)])))>
+                    @foreach(feed as item)
+                        <Text variant="bodyLarge">{{ item }}</Text>
+                    @endforeach
+                </ScrollView>
+                <Button #slot="footer" variant="text" size="sm" :disabled="!refreshing" @click(setRefreshing(false))>Xong tải lại</Button>
+            </Surface>
+
+            <Surface tone="surfaceContainerLow" padding="sm" border>
+                <Text #slot="header" variant="titleMedium">Vuốt hàng sang trái</Text>
+                @foreach(mails as mail)
+                    <SwipeItem>
+                        <ListItem :headline="mail" supporting="Vuốt để lưu trữ hoặc xoá" />
+                        <SwipeAction #slot="actions" label="Lưu trữ" icon="archive" tone="neutral" @click(setToastText('Đã lưu trữ: ' + mail)) />
+                        <SwipeAction #slot="actions" label="Xoá" icon="trash" tone="danger" @click(setMails(mails.filter(m => m != mail))) />
+                    </SwipeItem>
+                @endforeach
+            </Surface>
+
+            <Surface tone="surfaceContainerLow" padding="sm" border>
+                <Text #slot="header" variant="titleMedium">Kéo tay nắm để sắp xếp</Text>
+                <ReorderList @reorder(setTasks(event.map(i => tasks[i])))>
+                    @foreach(tasks as task)
+                        <ReorderItem>
+                            <Text variant="bodyLarge" marginX="sm">{{ task }}</Text>
+                        </ReorderItem>
+                    @endforeach
+                </ReorderList>
+                <Text #slot="footer" variant="bodySmall">Làm trước: {{ tasks[0] }}</Text>
+            </Surface>
+
+            <Modal :open="sheet" title="Bộ lọc" @close(setSheet(false))>
+                <Switch label="Chỉ sách miễn phí" :checked="onlyFree" @change(setOnlyFree) />
+                <Switch label="Chỉ sách mới" :checked="onlyNew" @change(setOnlyNew) />
+                <Button @click(setSheet(false))>Áp dụng</Button>
+            </Modal>
+            <Modal :open="dialog" variant="dialog" title="Giới thiệu" @close(setDialog(false))>
+                <Text variant="bodyMedium">Hộp thoại giữa màn hình, đóng bằng nút × hoặc chạm nền mờ.</Text>
+            </Modal>
+            <Alert :open="confirmOpen" title="Xoá mục này?" message="Không hoàn tác được." confirm="Xoá" cancel="Huỷ" destructive
+                @confirm(setConfirmOpen(false)) @cancel(setConfirmOpen(false)) />
+            <Toast :open="toastText != ''" :message="toastText" action="Đóng" @close(setToastText('')) @action(setToastText('')) />
+            <Loading :open="busy" message="Đang xử lý…" :duration="2000" @close(setBusy(false)) />
 
             <Divider />
             <Box padding="sm" border shape="md">
