@@ -163,6 +163,7 @@
   },
   "dist": {
     "defaultContext": "web",
+    "locales": ["vi"],
     "outDir": "build",
     "runtime": "storage/saola/dist-runtime.json"
   }
