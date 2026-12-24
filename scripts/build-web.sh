@@ -35,10 +35,10 @@ while read -r name root; do
     echo "import $ident from './$name/$rel';" >> "$imports"
     echo "  '$view': $ident," >> "$entries"
   done
-  # CSS (token, font, lớp sui-*) và font đi kèm: giữ đúng cấu trúc `sao/` + `fonts/` để url() tương đối còn đúng
-  mkdir -p "public/$name/sao" "public/$name/fonts"
+  # CSS (token, font, lớp sui-*) và font đi kèm: giữ đúng cấu trúc `sao/` + `assets/fonts/` để url() tương đối còn đúng
+  mkdir -p "public/$name/sao" "public/$name/assets/fonts"
   cp "$root"/sao/*.css "public/$name/sao/"
-  cp "$root"/fonts/*.ttf "public/$name/fonts/" 2>/dev/null || true
+  cp "$root"/assets/fonts/*.ttf "public/$name/assets/fonts/" 2>/dev/null || true
 done
 {
   echo "// Sinh bởi scripts/build-web.sh từ storage/saola/ui-libraries.json. Đừng sửa."

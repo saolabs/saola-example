@@ -11,10 +11,10 @@ name = "app"
 
 [dependencies]
 jiff = "1"
-laravel-rust = { version = "0.3", features = ["database-sqlite"] }
+laravel-rust = { version = "0.4", features = ["database-sqlite"] }
 http = "1"
-saola-kit = { version = "0.6.0", features = ["page", "tokens", "database-sqlite"] }
-# Thư viện component `@use saolaui::…` (chưa phát hành: dùng repo cạnh bên).
+saola-kit = { version = "0.8.1", features = ["page", "tokens", "database-sqlite"] }
+# Thư viện component `@use saolaui::…` (dùng repo cạnh bên).
 saola-ui = { path = "../saola-ui" }
 mimalloc = "0.1"
 serde = { version = "1", features = ["derive"] }

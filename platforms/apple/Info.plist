@@ -33,6 +33,20 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundleDisplayName</key>
+	<string>$(APP_DISPLAY_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Ghi âm thử ở màn Thiết bị.</string>
 	<key>NSCameraUsageDescription</key>
@@ -41,35 +55,5 @@
 	<string>Đọc vị trí thử ở màn Thiết bị.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Thử xác thực ở màn Thiết bị.</string>
-	<key>CFBundleIdentifier</key>
-	<string>org.saolabs.example.todo</string>
-	<key>CFBundleExecutable</key>
-	<string>SaolaTodo</string>
-	<key>CFBundleName</key>
-	<string>Saola Todo</string>
-	<key>CFBundleDisplayName</key>
-	<string>Saola Todo</string>
-	<key>CFBundlePackageType</key>
-	<string>APPL</string>
-	<key>CFBundleShortVersionString</key>
-	<string>0.1.0</string>
-	<key>CFBundleVersion</key>
-	<string>1</string>
-	<key>CFBundleSupportedPlatforms</key>
-	<array>
-		<string>iPhoneSimulator</string>
-	</array>
-	<key>MinimumOSVersion</key>
-	<string>17.0</string>
-	<key>CFBundleIcons</key>
-	<dict>
-		<key>CFBundlePrimaryIcon</key>
-		<dict>
-			<key>CFBundleIconFiles</key>
-			<array>
-				<string>AppIcon</string>
-			</array>
-		</dict>
-	</dict>
 </dict>
 </plist>

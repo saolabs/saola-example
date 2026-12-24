@@ -21,8 +21,6 @@
 
 # Code compiled from resources/saola for each platform
 /platforms/*/generated
-/platforms/ios/generated
-/platforms/android/generated
 
 # Tool caches and generated platform projects inside platforms/
 /platforms/tauri/src-tauri/target
