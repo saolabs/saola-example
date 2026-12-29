@@ -141,7 +141,10 @@ Use `app.travel(25.hours())`, `app.travel_to(...)`, `app.freeze_time()`, or `app
 
 ## Running Tests
 
+Run them once per batch of work, not after each edit (see `AGENTS.md`). Name the test files: `cargo test <name>` builds every file in `tests/` before it filters.
+
 ```sh
-cargo test
-cargo test users_can_create_a_post
+cargo test --no-fail-fast --test posts --test comments
+cargo test --test posts users_can_create_a_post
+cargo test   # everything: once, at the end, when shared code changed
 ```
