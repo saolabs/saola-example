@@ -7,13 +7,13 @@ shift || true
 
 case "$platform" in
     macos)
-        exec cargo run -- saola:build main:ios --platform macos "$@"
+        exec saola build main:ios --platform macos "$@"
         ;;
     ios)
-        exec cargo run -- saola:build main:ios "$@"
+        exec saola build main:ios "$@"
         ;;
     android)
-        exec cargo run -- saola:build main:android "$@"
+        exec saola build main:android "$@"
         ;;
     *)
         echo "Usage: $0 [macos|ios|android] [saola:build flags...]" >&2

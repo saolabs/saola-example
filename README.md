@@ -35,7 +35,7 @@ adb install -r build/android/SaolaTodo.apk
 adb reverse tcp:8000 tcp:8000          # máy ảo gọi được Laravel ở cổng 8000 của máy
 ```
 
-Script tự chạy `cargo run -- saola:export-dist`, gọi `rust-saoc native-build` biên dịch `resources/saola/mobile/views/modules/todos/index.sao` + `resources/saola/mobile/assets/css/app.css` ra SwiftUI/Compose (dùng chung `SaolaNative`), và đóng gói bản macOS/iOS mà không cần viết logic HTTP/Auth bằng tay.
+Script tự chạy `saola export-dist`, gọi `rust-saoc native-build` biên dịch `resources/saola/mobile/views/modules/todos/index.sao` + `resources/saola/mobile/assets/css/app.css` ra SwiftUI/Compose (dùng chung `SaolaNative`), và đóng gói bản macOS/iOS mà không cần viết logic HTTP/Auth bằng tay.
 
 ## Chạy bản đóng gói (Tauri, WebView)
 
@@ -48,7 +48,7 @@ npm run desktop:build                             # bộ cài cho máy đang bui
 cd platforms/tauri && npx tauri ios dev "iPhone 17"     # iOS Simulator (cần Xcode và package.json có script "tauri")
 ```
 
-- `npm run dist:app` dựng `build/tauri/app` từ context `app` (`sao-dist --app main:desktop --mode app`): router `hash`, Bearer, `apiUrl` lấy từ `SAOLA_DIST_API_URL`.
+- `npm run dist:app` dựng `build/tauri/app` từ context `app` (`saola dist --app main:desktop --mode app`): router `hash`, Bearer, `apiUrl` lấy từ `SAOLA_DIST_API_URL`.
 - Đã chạy thật vòng ghi/đọc/xoá token qua keychain trên macOS (`.app`), iOS Simulator và emulator Android 15 (`platforms/tauri/src-tauri/gen/android`). Chưa chạy: máy thật, Windows, Linux.
 - Chưa có: lưu cục bộ khi mất mạng, CSP chặt (`csp: null`).
 
@@ -80,9 +80,9 @@ Trang `modules/ui/index.sao` chỉ dùng component `@use saolaui::…` (crate `s
 
 - `src/app.rs` giữ cấu hình Laravel và đăng ký 4 context `web`, `app`, `mobile`, `api`.
 - `src/modules/todos/` khai báo route, xử lý HTTP và giữ truy vấn trong service. API hỗ trợ GET/POST `/api/todos` và PATCH/DELETE `/api/todos/{id}`.
-- `resources/saola/web/themes/default/` là ví dụ context dùng theme (`assets/css/app.css`, `views/modules/todos/index.sao`); `app/` và `mobile/` là ví dụ context view trực tiếp (`standalone`). `sao-dist` tự phát hiện `assets/css/app.css` của từng context/theme mà không cần cấu hình tay.
+- `resources/saola/web/themes/default/` là ví dụ context dùng theme (`assets/css/app.css`, `views/modules/todos/index.sao`); `app/` và `mobile/` là ví dụ context view trực tiếp (`standalone`). `saola dist` tự phát hiện `assets/css/app.css` của từng context/theme mà không cần cấu hình tay.
 - `platforms/apple/` và `platforms/android/` chỉ giữ entrypoint mỏng; toàn bộ màn hình và logic client sinh từ `.sao`.
-- `.agents/` chứa hướng dẫn Laravel do installer sinh và hướng dẫn Saola do lệnh `cargo run -- saola:agents` cài vào project.
+- `.agents/` chứa hướng dẫn Laravel do installer sinh và hướng dẫn Saola do lệnh `saola agents` cài vào project.
 
 ```sh
 cargo fmt --check
@@ -91,7 +91,7 @@ cargo test
 
 ## Phạm vi đóng gói
 
-- **Build tất cả trên máy hiện tại**: `npm run build:all` (`cargo run -- saola:build all`)
+- **Build tất cả trên máy hiện tại**: `npm run build:all` (`saola build all`)
 - **Desktop (Tauri — macOS / Windows / Linux)**: `npm run desktop:build` → `build/desktop/` (`.app` + `.dmg`, `.msi`/`*-setup.exe`, `.deb`/`.AppImage`/`.rpm`)
 - **Native macOS / iOS / Android**: `npm run native:macos` (`build/macos/SaolaTodo.app` + `.dmg`), `npm run native:ios` (`build/ios/SaolaTodo.app`, thêm `-- --device` để đóng gói `.ipa`), `npm run native:android` (`build/android/SaolaTodo.apk`)
-- **CI đa hệ điều hành**: `npm run ci:init` (`cargo run -- saola:ci:init`) sinh `.github/workflows/saola-release.yml` chạy trên `macos-latest`, `windows-latest`, `ubuntu-latest`.
+- **CI đa hệ điều hành**: `npm run ci:init` (`saola ci:init`) sinh `.github/workflows/saola-release.yml` chạy trên `macos-latest`, `windows-latest`, `ubuntu-latest`.
