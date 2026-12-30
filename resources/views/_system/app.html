@@ -11,6 +11,8 @@
   <link rel="stylesheet" href="/app.css">
   <link rel="stylesheet" href="/saolaui/sao/saola-ui.css">
   <script type="module" src="/build/todo.js"></script>
+  {# `<link rel="stylesheet">` and `<style>` of the layout and the page #}
+  {% block head_assets %}{% endblock %}
 </head>
 <body>
   {%- set page_body %}{% block page %}{% endblock %}{% endset -%}
