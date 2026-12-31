@@ -1,13 +1,15 @@
-<script setup lang="ts">
-    import type {ApiError} from '@app/types';
-    @useAuth
-    @state(name: string = '')
-    @state(email: string = '')
-    @state(password: string = '')
-    @state(authMode: string = 'login')
-    @state(error: string = '')
-    @state(busy: boolean = false)
+@import type { ApiError } from '@common/types'
 
+@state name: string = ''
+@state email: string = ''
+@state password: string = ''
+@state authMode: string = 'login'
+@state error: string = ''
+@state busy: boolean = false
+
+@useAuth
+
+<script setup lang="ts">
     async function mounted() {
         const ok = await App.Auth.restore();
         if (ok) {
@@ -49,7 +51,7 @@
         setError('');
         try {
             if (authMode == 'register') {
-                await App.API.getHttpService().post(App.Router.href('api.auth.register'), {
+                await App.Http.post(App.Router.href('api.auth.register'), {
                     name: cleanName,
                     email: cleanEmail,
                     password: password,

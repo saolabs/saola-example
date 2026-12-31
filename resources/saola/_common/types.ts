@@ -8,7 +8,7 @@ export interface Todo {
     overdue: boolean;
 }
 
-/** Lỗi từ App.API / HttpService: lỗi kiểm tra nằm ở `errors` hoặc `response.data.errors`. */
+/** Lỗi từ `App.Http`: lỗi kiểm tra nằm ở `errors` hoặc `response.data.errors`. */
 export interface ApiError {
     message?: string;
     errors?: Record<string, unknown>;

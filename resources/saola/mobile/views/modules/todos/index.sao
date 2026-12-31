@@ -1,21 +1,23 @@
-<script setup lang="ts">
-    import type {Todo} from '@app/types';
-    @useAuth
-    @state(items: Todo[] = [])
-    @state(count: number = 0)
-    @state(done: number = 0)
-    @state(title: string = '')
-    @state(priority: string = 'normal')
-    @state(due: string = '')
-    @state(filter: string = 'all')
-    @state(query: string = '')
-    @state(editing: number = 0)
-    @state(draft: string = '')
-    @state(error: string = '')
-    @state(busy: boolean = false)
-    @state(liveStarted: boolean = false)
-    @computed(visible: Todo[] = items.filter(t => (filter == 'all' || (filter == 'done' ? t.done : !t.done)) && String(t.title).toLowerCase().includes(query.trim().toLowerCase())))
+@import type { Todo } from '@common/types'
 
+@state items: Todo[] = []
+@state count: number = 0
+@state done: number = 0
+@state title: string = ''
+@state priority: string = 'normal'
+@state due: string = ''
+@state filter: string = 'all'
+@state query: string = ''
+@state editing: number = 0
+@state draft: string = ''
+@state error: string = ''
+@state busy: boolean = false
+@state liveStarted: boolean = false
+@computed visible: Todo[] = items.filter(t => (filter == 'all' || (filter == 'done' ? t.done : !t.done)) && String(t.title).toLowerCase().includes(query.trim().toLowerCase()))
+
+@useAuth
+
+<script setup lang="ts">
     function show(next: Todo[]) {
         setItems(next);
         setCount(next.length);
@@ -25,11 +27,11 @@
     function startLive() {
         if (liveStarted) return;
         setLiveStarted(true);
-        App.API.getHttpService().listen(App.Router.href('api.todos.stream'), show);
+        App.Http.listen(App.Router.href('api.todos.stream'), show);
     }
 
     async function load() {
-        const res = await App.API.getHttpService().get(App.Router.href('api.todos.index'));
+        const res = await App.Http.get(App.Router.href('api.todos.index'));
         show(res.data);
     }
 
@@ -63,7 +65,7 @@
         setBusy(true);
         setError('');
         try {
-            await App.API.getHttpService().post(App.Router.href('api.todos.store'), { title: clean, priority: priority, due: due });
+            await App.Http.post(App.Router.href('api.todos.store'), { title: clean, priority: priority, due: due });
             setTitle('');
             setPriority('normal');
             setDue('');
@@ -80,7 +82,7 @@
         setBusy(true);
         setError('');
         try {
-            await App.API.getHttpService().request('PATCH', App.Router.href('api.todos.update', { id: item.id }), {
+            await App.Http.request('PATCH', App.Router.href('api.todos.update', { id: item.id }), {
                 done: !item.done,
             });
             await load();
@@ -106,7 +108,7 @@
         setBusy(true);
         setError('');
         try {
-            await App.API.getHttpService().request('PATCH', App.Router.href('api.todos.update', { id: editing }), { title: clean });
+            await App.Http.request('PATCH', App.Router.href('api.todos.update', { id: editing }), { title: clean });
             setEditing(0);
             await load();
             setBusy(false);
@@ -121,7 +123,7 @@
         setBusy(true);
         setError('');
         try {
-            await App.API.getHttpService().delete(App.Router.href('api.todos.destroy', { id: item.id }));
+            await App.Http.delete(App.Router.href('api.todos.destroy', { id: item.id }));
             await load();
             setBusy(false);
         } catch {
@@ -135,7 +137,7 @@
         setBusy(true);
         setError('');
         try {
-            await App.API.getHttpService().post(App.Router.href('api.todos.clear'), {});
+            await App.Http.post(App.Router.href('api.todos.clear'), {});
             await load();
             setBusy(false);
         } catch {

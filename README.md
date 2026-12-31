@@ -80,13 +80,14 @@ Trang `modules/ui/index.sao` chỉ dùng component `@use saolaui::…` (crate `s
 
 - `src/app.rs` giữ cấu hình Laravel và đăng ký 4 context `web`, `app`, `mobile`, `api`.
 - `src/modules/todos/` khai báo route, xử lý HTTP và giữ truy vấn trong service. API hỗ trợ GET/POST `/api/todos` và PATCH/DELETE `/api/todos/{id}`.
-- `resources/saola/web/themes/default/` là ví dụ context dùng theme (`assets/css/app.css`, `views/modules/todos/index.sao`); `app/` và `mobile/` là ví dụ context view trực tiếp (`standalone`). `saola dist` tự phát hiện `assets/css/app.css` của từng context/theme mà không cần cấu hình tay.
+- `resources/saola/web/themes/default/` là ví dụ context dùng theme (`assets/css/app.css`, `views/modules/todos/index.sao`); `app/` và `mobile/` là ví dụ context view trực tiếp (`standalone`). `_common/` là mã dùng chung, nhập bằng `@common/…`. `saola dist` tự phát hiện `assets/css/app.css` của từng context/theme mà không cần cấu hình tay.
 - `platforms/apple/` và `platforms/android/` chỉ giữ entrypoint mỏng; toàn bộ màn hình và logic client sinh từ `.sao`.
 - `.agents/` chứa hướng dẫn Laravel do installer sinh và hướng dẫn Saola do lệnh `saola agents` cài vào project.
 
 ```sh
 cargo fmt --check
 cargo test
+saola check            # view và mã dùng chung; thêm đường dẫn để kiểm web/, mobile/
 ```
 
 ## Phạm vi đóng gói

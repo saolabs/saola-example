@@ -1,10 +1,15 @@
-<script setup lang="ts">
-    import type {ApiError} from '@app/types';
-    @useAuth
-    @state(authMode: string = 'login')
-    @state(authError: string = '')
-    @state(authBusy: boolean = false)
+@import type { ApiError } from '@common/types'
 
+@state name: string = ''
+@state email: string = ''
+@state password: string = ''
+@state authMode: string = 'login'
+@state authError: string = ''
+@state authBusy: boolean = false
+
+@useAuth
+
+<script setup lang="ts">
     function mounted() {
         if (App.Auth.check()) {
             App.Router.replace(App.Router.href("web.todos"));
@@ -27,25 +32,21 @@
         setAuthError("");
     }
 
-    async function submitAuth(event: SubmitEvent) {
-        event.preventDefault();
+    async function submitAuth() {
         if (authBusy) return;
-        const form = event.currentTarget as HTMLFormElement;
-        const data = new FormData(form);
-        const email = String(data.get("email") ?? "").trim();
-        const password = String(data.get("password") ?? "");
-        const name = String(data.get("name") ?? "").trim();
+        const account = { email: email.trim(), password };
         setAuthBusy(true);
         setAuthError("");
         try {
             if (authMode === "register") {
-                const http = App.API.getHttpService();
-                await http.post(App.Router.href("web.auth.register"), { name, email, password });
+                await App.Http.post(App.Router.href("web.auth.register"), { name: name.trim(), ...account });
                 await App.Auth.client.refresh();
             } else {
-                await App.Auth.client.login({ email, password });
+                await App.Auth.client.login(account);
             }
-            form.reset();
+            setName("");
+            setEmail("");
+            setPassword("");
             setAuthBusy(false);
             App.Router.replace(App.Router.href("web.todos"));
         } catch (err) {
@@ -73,18 +74,18 @@
                         <button type="button" role="tab" class="tab" aria-selected="{{ authMode === 'login' ? 'true' : 'false' }}" @click(switchMode('login'))>Đăng nhập</button>
                         <button type="button" role="tab" class="tab" aria-selected="{{ authMode === 'register' ? 'true' : 'false' }}" @click(switchMode('register'))>Đăng ký</button>
                     </div>
-                    <form id="auth-form" class="auth-form" @submit(submitAuth(event))>
+                    <form id="auth-form" class="auth-form" @submit.prevent(submitAuth())>
                         <div class="field" #if="authMode === 'register'">
                             <label class="field-label" for="auth-name">Họ tên</label>
-                            <input id="auth-name" class="input" name="name" type="text" autocomplete="name" placeholder="Ví dụ: Alice" required maxlength="100">
+                            <input id="auth-name" class="input" name="name" type="text" autocomplete="name" placeholder="Ví dụ: Alice" required maxlength="100" @bind(name)>
                         </div>
                         <div class="field">
                             <label class="field-label" for="auth-email">Email</label>
-                            <input id="auth-email" class="input" name="email" type="email" autocomplete="email" placeholder="ban@example.test" required>
+                            <input id="auth-email" class="input" name="email" type="email" autocomplete="email" placeholder="ban@example.test" required @bind(email)>
                         </div>
                         <div class="field">
                             <label class="field-label" for="auth-password">Mật khẩu</label>
-                            <input id="auth-password" class="input" name="password" type="password" autocomplete="{{ authMode === 'register' ? 'new-password' : 'current-password' }}" placeholder="Tối thiểu 8 ký tự" required minlength="8">
+                            <input id="auth-password" class="input" name="password" type="password" autocomplete="{{ authMode === 'register' ? 'new-password' : 'current-password' }}" placeholder="Tối thiểu 8 ký tự" required minlength="8" @bind(password)>
                         </div>
                         <p id="auth-error" class="alert" role="alert" #if="authError">{{ authError }}</p>
                         <button type="submit" class="btn-primary" @disabled(authBusy)>{{ authMode === 'register' ? 'Tạo tài khoản' : 'Đăng nhập' }}</button>

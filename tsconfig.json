@@ -1,0 +1,18 @@
+{
+    "compilerOptions": {
+        "target": "ESNext",
+        "module": "ESNext",
+        "moduleResolution": "bundler",
+        "strict": true,
+        "noEmit": true,
+        "isolatedModules": true,
+        "skipLibCheck": true,
+        "types": [],
+        "lib": ["ESNext", "DOM", "DOM.Iterable"],
+        "paths": {
+            "@common/*": ["./resources/saola/_common/*"],
+            "@app/*": ["./resources/saola/app/*"]
+        }
+    },
+    "include": ["resources/saola/**/*.ts"]
+}

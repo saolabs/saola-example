@@ -1,4 +1,4 @@
-{% set __auth__ = auth_user() %}{% set authMode = 'login' %}{% set authError = '' %}{% set authBusy = false %}{% extends (__system__ ~ 'app') %}{% block page %}<!--s:v:{{ __VIEW_ID__ }}-s-->        <main class="{{ __VIEW_ID__ }}-e1 screen">
+{% set name = '' %}{% set email = '' %}{% set password = '' %}{% set authMode = 'login' %}{% set authError = '' %}{% set authBusy = false %}{% set __auth__ = auth_user() %}{% extends (__system__ ~ 'app') %}{% block page %}<!--s:v:{{ __VIEW_ID__ }}-s-->        <main class="{{ __VIEW_ID__ }}-e1 screen">
         <div class="{{ __VIEW_ID__ }}-e11 columns columns-center">
             <div class="{{ __VIEW_ID__ }}-e111 side">
                 <header class="{{ __VIEW_ID__ }}-e1111 brand">

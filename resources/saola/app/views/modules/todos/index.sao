@@ -1,22 +1,24 @@
-<script setup lang="ts">
-    import type {Todo} from '@app/types';
-    @vars(todos: Todo[] = [], total: number = 0, completed: number = 0)
-    @useAuth
-    @state(items: Todo[] = todos)
-    @state(count: number = total)
-    @state(done: number = completed)
-    @state(error: string = '')
-    @state(busy: boolean = false)
-    @state(authBusy: boolean = false)
-    @state(title: string = '')
-    @state(priority: string = 'normal')
-    @state(due: string = '')
-    @state(filter: string = 'all')
-    @state(query: string = '')
-    @state(editing: number = 0)
-    @state(draft: string = '')
+@import type { Todo } from '@common/types'
 
-    let streamAbort: AbortController | undefined;
+@props { todos: Todo[] = [], total: number = 0, completed: number = 0 }
+@state items: Todo[] = todos
+@state count: number = total
+@state done: number = completed
+@state error: string = ''
+@state busy: boolean = false
+@state authBusy: boolean = false
+@state title: string = ''
+@state priority: string = 'normal'
+@state due: string = ''
+@state filter: string = 'all'
+@state query: string = ''
+@state editing: number = 0
+@state draft: string = ''
+
+@useAuth
+
+<script setup lang="ts">
+    let stopListening: (() => void) | undefined;
     let stopAuthWatch: (() => void) | undefined;
 
     function show(next: Todo[]) {
@@ -26,54 +28,13 @@
     }
 
     function stopStream() {
-        streamAbort?.abort();
-        streamAbort = undefined;
-    }
-
-    async function readBearerStream(url: string, controller: AbortController) {
-        const bearer = App.Auth.bearerFor(new URL(url, window.location.origin));
-        if (!bearer) return;
-        const response = await fetch(url, {
-            headers: { Accept: "text/event-stream", Authorization: `Bearer ${bearer}` },
-            credentials: "omit",
-            signal: controller.signal,
-        });
-        if (!response.ok || !response.body) return;
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = "";
-        let eventName = "message";
-        let dataLines: string[] = [];
-        while (!controller.signal.aborted) {
-            const { value, done: ended } = await reader.read();
-            if (ended) break;
-            buffer += decoder.decode(value, { stream: true });
-            let newline = buffer.indexOf("\n");
-            while (newline !== -1) {
-                const line = buffer.slice(0, newline).replace(/\r$/, "");
-                buffer = buffer.slice(newline + 1);
-                if (line === "") {
-                    if (eventName === "update" && dataLines.length > 0) {
-                        show(JSON.parse(dataLines.join("\n")));
-                    }
-                    eventName = "message";
-                    dataLines = [];
-                } else if (line.startsWith("event:")) {
-                    eventName = line.slice(6).trim();
-                } else if (line.startsWith("data:")) {
-                    dataLines.push(line.slice(5).trimStart());
-                }
-                newline = buffer.indexOf("\n");
-            }
-        }
+        stopListening?.();
+        stopListening = undefined;
     }
 
     function startStream() {
-        stopStream();
         if (!App.Auth.check()) return;
-        const controller = new AbortController();
-        streamAbort = controller;
-        void readBearerStream(App.Router.href("api.todos.stream"), controller).catch(() => {});
+        stopListening = App.Http.listen(App.Router.href("api.todos.stream"), show);
     }
 
     async function load(): Promise<void> {
@@ -81,8 +42,7 @@
             show([]);
             return;
         }
-        const http = App.API.getHttpService();
-        const next = (await http.get(App.Router.href("api.todos.index"))).data;
+        const next = (await App.Http.get(App.Router.href("api.todos.index"))).data;
         show(next);
     }
 
@@ -133,13 +93,12 @@
         setBusy(true);
         setError("");
         try {
-            const http = App.API.getHttpService();
-            await http.request(
+            await App.Http.request(
                 method,
                 App.Router.href(route, params ?? {}),
                 payload ?? null,
             );
-            const next = (await http.get(App.Router.href("api.todos.index"))).data;
+            const next = (await App.Http.get(App.Router.href("api.todos.index"))).data;
             show(next);
             setBusy(false);
             return true;
@@ -150,8 +109,7 @@
         }
     }
 
-    async function add(event: SubmitEvent) {
-        event.preventDefault();
+    async function add() {
         const clean = title.trim();
         if (clean && (await change('POST', 'api.todos.store', {}, { title: clean, priority: priority, due: due }))) {
             setTitle('');
@@ -169,8 +127,7 @@
         setDraft(item.title);
     }
 
-    async function saveEdit(event: SubmitEvent) {
-        event.preventDefault();
+    async function saveEdit() {
         const clean = draft.trim();
         if (clean && (await change('PATCH', 'api.todos.update', { id: editing }, { title: clean }))) setEditing(0);
     }
@@ -211,7 +168,7 @@
                     </div>
                 </section>
 
-                <form id="todo-form" class="card composer" #if="__auth__" @submit(add(event))>
+                <form id="todo-form" class="card composer" #if="__auth__" @submit.prevent(add())>
                     <div class="composer-row">
                         <input type="text" class="input grow" name="title" placeholder="Bạn cần làm gì?" aria-label="Việc mới" maxlength="255" @bind(title) />
                         <button type="submit" class="btn-primary" @disabled(busy)>Thêm</button>
@@ -254,7 +211,7 @@
                 </div>
                 <ul class="card list" #if="count > 0">
                     <li class="{{ (filter == 'all' || (filter == 'done' ? item.done : !item.done)) && item.title.toLowerCase().indexOf(query.trim().toLowerCase()) >= 0 ? 'item' : 'item item-hidden' }}" #foreach="items as item" #key="item.id">
-                        <form class="edit" #if="editing == item.id" @submit(saveEdit(event))>
+                        <form class="edit" #if="editing == item.id" @submit.prevent(saveEdit())>
                             <input type="text" class="input grow" name="draft" aria-label="Tên công việc" maxlength="255" @bind(draft) />
                             <button type="submit" class="btn-primary" @disabled(busy)>Lưu</button>
                             <button type="button" class="btn-quiet" @click(setEditing(0))>Hủy</button>

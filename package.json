@@ -18,11 +18,12 @@
     "ci:init": "saola ci:init"
   },
   "dependencies": {
-    "@saolabs/client": "1.18.0"
+    "@saolabs/client": "1.22.0"
   },
   "devDependencies": {
     "@saolabs/builder": "file:../builder",
     "@tauri-apps/cli": "^2.13.0",
+    "typescript": "^5.9.3",
     "vite": "^7.0.0"
   }
 }

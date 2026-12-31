@@ -8,7 +8,14 @@ fn cors() -> Cors {
     Cors {
         paths: vec![
             "api/*".to_owned(),
+            // bản dist hỏi `__site` ở đây trước khi khởi động
+            "_saola/*".to_owned(),
+            // các trang của context `web`: bản dist lấy dữ liệu trang từ đây
             "/".to_owned(),
+            "login".to_owned(),
+            "ui".to_owned(),
+            "lamson".to_owned(),
+            "books".to_owned(),
             "app".to_owned(),
             "app/*".to_owned(),
             "mobile".to_owned(),
